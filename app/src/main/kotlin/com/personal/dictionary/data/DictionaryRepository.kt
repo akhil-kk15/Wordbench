@@ -111,10 +111,8 @@ class DictionaryRepository(
     suspend fun getRandomWord(preferCurated: Boolean = true): WordSummary? =
         dictionaryDb.getRandomWord(preferCurated)
 
-    suspend fun getWordCloudPool(count: Int = 22): List<WordSummary> =
-        dictionaryDb.getCuratedStudyPool(limit = (count * 2).coerceAtLeast(45))
-            .filter { it.word.length in 5..14 && !it.word.contains(' ') }
-            .distinctBy { it.word.lowercase() }
+    suspend fun getWordCloudPool(count: Int = 56): List<WordSummary> =
+        dictionaryDb.getWordCloudCandidates(limit = (count + 10).coerceAtLeast(60))
             .take(count)
 
     suspend fun toggleBookmark(word: WordSummary): Boolean =

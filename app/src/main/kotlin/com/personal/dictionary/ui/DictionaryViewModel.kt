@@ -86,7 +86,7 @@ class DictionaryViewModel(
                 val stats = repository.getStats()
                 val wotd = repository.getWordOfTheDay()
                 val archive = repository.getWordOfTheDayArchive(days = 30)
-                val cloud = repository.getWordCloudPool(count = 22)
+                val cloud = repository.getWordCloudPool(count = 56)
                 _uiState.update {
                     it.copy(
                         isInitializing = false,
@@ -117,7 +117,7 @@ class DictionaryViewModel(
 
     fun shuffleWordCloud() {
         viewModelScope.launch {
-            val cloud = repository.getWordCloudPool(count = 22)
+            val cloud = repository.getWordCloudPool(count = 56)
             if (cloud.isNotEmpty()) {
                 _uiState.update {
                     it.copy(

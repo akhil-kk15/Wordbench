@@ -5,6 +5,7 @@ import com.personal.dictionary.data.QuizQuestionBuilder
 import com.personal.dictionary.data.WotdDateCalculator
 import com.personal.dictionary.model.WordSummary
 import com.personal.dictionary.notifications.WotdNotificationScheduler
+import com.personal.dictionary.ui.components.WordCloudPacker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -88,5 +89,55 @@ class DictionaryLogicTest {
         val nowEvening = ZonedDateTime.of(2026, 12, 10, 20, 0, 0, 0, zone)
         val delayNextDay = WotdNotificationScheduler.computeInitialDelayMillis(nowEvening, 8, 30)
         assertEquals((12L * 60L + 30L) * 60L * 1000L, delayNextDay)
+    }
+
+    @Test
+    fun wordCloudPacker_packsDenselyWithZeroOverlaps() {
+        val boxes = listOf(
+            WordCloudPacker.BoxSize(420, 96),
+            WordCloudPacker.BoxSize(92, 340),
+            WordCloudPacker.BoxSize(360, 88),
+            WordCloudPacker.BoxSize(310, 80),
+            WordCloudPacker.BoxSize(80, 290),
+            WordCloudPacker.BoxSize(280, 74),
+            WordCloudPacker.BoxSize(240, 68),
+            WordCloudPacker.BoxSize(64, 210),
+            WordCloudPacker.BoxSize(200, 60),
+            WordCloudPacker.BoxSize(180, 56),
+            WordCloudPacker.BoxSize(160, 52),
+            WordCloudPacker.BoxSize(140, 48),
+            WordCloudPacker.BoxSize(130, 44),
+            WordCloudPacker.BoxSize(120, 42),
+            WordCloudPacker.BoxSize(110, 40),
+            WordCloudPacker.BoxSize(100, 38),
+            WordCloudPacker.BoxSize(95, 36),
+            WordCloudPacker.BoxSize(90, 36),
+            WordCloudPacker.BoxSize(85, 36),
+            WordCloudPacker.BoxSize(80, 34),
+        )
+
+        val result = WordCloudPacker.pack(
+            items = boxes,
+            containerWidth = 1000,
+            maxHeight = 1400,
+            gapPx = 8,
+            stepPx = 12,
+            seed = 1,
+        )
+
+        assertTrue("Expected most words to be packed", result.placements.size >= 18)
+        // Verify zero overlaps and all boxes stay inside bounds
+        for (i in result.placements.indices) {
+            val a = result.placements[i]
+            assertTrue(a.x >= 0 && a.y >= 0)
+            assertTrue(a.x + a.width <= 1000)
+            assertTrue(a.y + a.height <= 1400)
+            for (j in i + 1 until result.placements.size) {
+                val b = result.placements[j]
+                val overlaps = a.x < b.x + b.width && a.x + a.width > b.x &&
+                    a.y < b.y + b.height && a.y + a.height > b.y
+                assertFalse("Boxes $a and $b should not overlap", overlaps)
+            }
+        }
     }
 }

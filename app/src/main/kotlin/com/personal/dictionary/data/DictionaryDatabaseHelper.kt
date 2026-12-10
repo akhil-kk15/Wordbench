@@ -368,6 +368,50 @@ class DictionaryDatabaseHelper(private val context: Context) {
             list
         }
 
+    suspend fun getWordCloudCandidates(limit: Int = 60): List<WordSummary> =
+        withContext(Dispatchers.IO) {
+            val db = ensureReady()
+            val list = mutableListOf<WordSummary>()
+            // Mix curated literary words with shorter common words (3-13 chars, single word)
+            // so the 2D word cloud has both bold hero words and tight gap-fillers.
+            val curatedLimit = (limit * 2) / 3
+            val commonLimit = limit - curatedLimit
+            db.rawQuery(
+                """
+                SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency
+                FROM words
+                WHERE wotd_rank IS NOT NULL
+                  AND word NOT LIKE '% %'
+                  AND LENGTH(word) BETWEEN 4 AND 13
+                ORDER BY RANDOM()
+                LIMIT ?
+                """.trimIndent(),
+                arrayOf(curatedLimit.toString())
+            ).use { c ->
+                while (c.moveToNext()) {
+                    list.add(c.toWordSummary())
+                }
+            }
+            db.rawQuery(
+                """
+                SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency
+                FROM words
+                WHERE frequency >= 3
+                  AND word NOT LIKE '% %'
+                  AND word NOT LIKE '%-%'
+                  AND LENGTH(word) BETWEEN 3 AND 7
+                ORDER BY RANDOM()
+                LIMIT ?
+                """.trimIndent(),
+                arrayOf(commonLimit.toString())
+            ).use { c ->
+                while (c.moveToNext()) {
+                    list.add(c.toWordSummary())
+                }
+            }
+            list.distinctBy { it.word.lowercase() }.shuffled()
+        }
+
     suspend fun getWordsByExactNames(words: List<String>): List<WordSummary> =
         withContext(Dispatchers.IO) {
             if (words.isEmpty()) return@withContext emptyList()
