@@ -17,10 +17,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -34,10 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.dictionary.model.StudyDeckSource
 import com.personal.dictionary.notifications.WotdNotificationScheduler
@@ -117,38 +116,7 @@ fun DictionaryAppRoot(
         }
     }
 
-    // Initialization / unpacking screen on first launch
-    if (uiState.isInitializing) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(32.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Text(
-                    text = "WORDBENCH",
-                    fontSize = 26.sp,
-                    letterSpacing = 3.sp,
-                    fontWeight = FontWeight.Light,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                CircularProgressIndicator(color = FlosimThesaurusBlue)
-                Text(
-                    text = "Preparing 147,000+ offline words…",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-        return
-    }
-
+    // Show error recovery screen only if database initialization actually failed
     if (uiState.initError != null) {
         Box(
             modifier = Modifier
@@ -194,16 +162,24 @@ fun DictionaryAppRoot(
         ScreenDestination.Overlay(it)
     } ?: ScreenDestination.Tab(currentTab)
 
-    // Unified flosim.net shell:
-    // Top:    [ DICTIONARY                 | T Thesaurus ]
-    // Bottom: [ Home | Search | Games | Saved | Settings ]
+    // Unified flosim.net shell — launches directly into Home with zero splash screen
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            FlosimTopBar(
-                lookupMode = uiState.lookupMode,
-                onSelectMode = { mode -> viewModel.setLookupMode(mode) },
-            )
+            Column {
+                FlosimTopBar(
+                    lookupMode = uiState.lookupMode,
+                    onSelectMode = { mode -> viewModel.setLookupMode(mode) },
+                )
+                if (uiState.isInitializing) {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(2.dp),
+                        color = FlosimThesaurusBlue,
+                    )
+                }
+            }
         },
         bottomBar = {
             FlosimBottomBar(
@@ -271,6 +247,7 @@ fun DictionaryAppRoot(
                                 isLoading = uiState.isLoadingDetail,
                                 notFoundWord = uiState.detailNotFoundWord,
                                 pronunciationStyle = preferences.pronunciationStyle,
+                                tapWordsInDefinitions = preferences.tapWordsInDefinitions,
                                 darkThemeOverride = isDark,
                                 onBack = { popOverlay() },
                                 onSelectLookupMode = { viewModel.setLookupMode(it) },
@@ -393,6 +370,7 @@ fun DictionaryAppRoot(
                                     }
                                 },
                                 onSetDarkMode = { viewModel.setDarkModePreference(it) },
+                                onSetTapWordsInDefinitions = { viewModel.setTapWordsInDefinitions(it) },
                             )
                         }
                     }

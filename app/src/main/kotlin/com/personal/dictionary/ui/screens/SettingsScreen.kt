@@ -55,6 +55,7 @@ fun SettingsScreen(
     onSetWotdNotification: (Boolean, Int, Int) -> Unit,
     onSendTestNotification: () -> Unit,
     onSetDarkMode: (Int) -> Unit,
+    onSetTapWordsInDefinitions: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -207,6 +208,34 @@ fun SettingsScreen(
             }
         }
 
+        // Reading & Lookup
+        item {
+            SettingsPanel(title = "READING & LOOKUP") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Tap words in definitions",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            text = "Tap any word inside a definition or example sentence to jump to its explanation",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = preferences.tapWordsInDefinitions,
+                        onCheckedChange = onSetTapWordsInDefinitions,
+                    )
+                }
+            }
+        }
+
         // Appearance
         item {
             SettingsPanel(title = "APPEARANCE") {
@@ -237,7 +266,7 @@ fun SettingsScreen(
                     )
                 }
                 Text(
-                    text = "Built from Princeton WordNet 3.1 and the CMU Pronouncing Dictionary. Works 100% offline with zero trackers or ads.",
+                    text = "Built from Open English WordNet 2024, GNU GCIDE 0.54, and the CMU Pronouncing Dictionary. Works 100% offline with zero trackers or ads.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -28,6 +28,73 @@ object WotdDateCalculator {
     }
 }
 
+object MorphologyResolver {
+    /**
+     * Generates likely English base lemmas for regular inflected forms
+     * (plurals, past tenses, -ing participles, comparatives/superlatives).
+     */
+    fun candidateLemmas(rawWord: String): List<String> {
+        val w = rawWord.trim().lowercase()
+        if (w.length < 4) return emptyList()
+        val out = LinkedHashSet<String>()
+
+        if (w.endsWith("ies") && w.length > 4) out.add(w.dropLast(3) + "y")
+        if (w.endsWith("ves") && w.length > 4) {
+            out.add(w.dropLast(3) + "f")
+            out.add(w.dropLast(3) + "fe")
+        }
+        if (w.endsWith("es") && w.length > 4) {
+            out.add(w.dropLast(2))
+            out.add(w.dropLast(1))
+        }
+        if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) {
+            out.add(w.dropLast(1))
+        }
+
+        if (w.endsWith("ied") && w.length > 4) out.add(w.dropLast(3) + "y")
+        if (w.endsWith("ed") && w.length > 4) {
+            val stem = w.dropLast(2)
+            out.add(stem)
+            out.add(stem + "e")
+            if (stem.length >= 3 && stem[stem.length - 1] == stem[stem.length - 2]) {
+                out.add(stem.dropLast(1))
+            }
+        }
+
+        if (w.endsWith("ying") && w.length > 5) out.add(w.dropLast(4) + "ie")
+        if (w.endsWith("ing") && w.length > 5) {
+            val stem = w.dropLast(3)
+            out.add(stem)
+            out.add(stem + "e")
+            if (stem.length >= 3 && stem[stem.length - 1] == stem[stem.length - 2]) {
+                out.add(stem.dropLast(1))
+            }
+        }
+
+        if (w.endsWith("ier") && w.length > 4) out.add(w.dropLast(3) + "y")
+        if (w.endsWith("iest") && w.length > 5) out.add(w.dropLast(4) + "y")
+        if (w.endsWith("er") && w.length > 4) {
+            val stem = w.dropLast(2)
+            out.add(stem)
+            out.add(stem + "e")
+            if (stem.length >= 3 && stem[stem.length - 1] == stem[stem.length - 2]) {
+                out.add(stem.dropLast(1))
+            }
+        }
+        if (w.endsWith("est") && w.length > 5) {
+            val stem = w.dropLast(3)
+            out.add(stem)
+            out.add(stem + "e")
+            if (stem.length >= 3 && stem[stem.length - 1] == stem[stem.length - 2]) {
+                out.add(stem.dropLast(1))
+            }
+        }
+
+        out.remove(w)
+        return out.toList()
+    }
+}
+
 class DictionaryDatabaseHelper(private val context: Context) {
 
     companion object {
@@ -35,7 +102,7 @@ class DictionaryDatabaseHelper(private val context: Context) {
         private const val DB_NAME = "dictionary.db"
         private const val PREFS_NAME = "dictionary_db_meta"
         private const val KEY_INSTALLED_VERSION = "installed_db_version"
-        private const val CURRENT_DB_VERSION = 2
+        private const val CURRENT_DB_VERSION = 3
     }
 
     private val initMutex = Mutex()
@@ -149,7 +216,20 @@ class DictionaryDatabaseHelper(private val context: Context) {
             val results = LinkedHashMap<Long, WordSummary>(limit)
             val upperBound = computePrefixUpperBound(q)
 
-            // 1. Fast B-tree range scan for exact & prefix matches, ranked by exactness + frequency
+            // 1. Exact inflection / morphological base lemma check so queries like "went" or "studied" surface their base word immediately
+            resolveInflectedLemma(db, q)?.let { baseLemma ->
+                db.rawQuery(
+                    "SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency FROM words WHERE word_lower = ? LIMIT 1",
+                    arrayOf(baseLemma)
+                ).use { c ->
+                    if (c.moveToFirst()) {
+                        val summary = c.toWordSummary()
+                        results[summary.id] = summary
+                    }
+                }
+            }
+
+            // 2. Fast B-tree range scan for exact & prefix matches, ranked by exactness + frequency
             val prefixSql = """
                 SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency
                 FROM words
@@ -165,11 +245,11 @@ class DictionaryDatabaseHelper(private val context: Context) {
             db.rawQuery(prefixSql, arrayOf(q, upperBound, q, limit.toString())).use { c ->
                 while (c.moveToNext()) {
                     val summary = c.toWordSummary()
-                    results[summary.id] = summary
+                    results.putIfAbsent(summary.id, summary)
                 }
             }
 
-            // 2. If few prefix matches and query >= 3 chars, also find substring matches in headwords
+            // 3. If few prefix matches and query >= 3 chars, also find substring matches in headwords
             if (results.size < 12 && q.length >= 3) {
                 val remaining = limit - results.size
                 val likeArg = "%$q%"
@@ -215,13 +295,32 @@ class DictionaryDatabaseHelper(private val context: Context) {
     suspend fun getWordDetail(word: String, isBookmarked: Boolean = false): WordDetail? =
         withContext(Dispatchers.IO) {
             val db = ensureReady()
-            val wLower = word.trim().lowercase()
-            val summary = db.rawQuery(
+            var wLower = word.trim().replace('’', '\'').lowercase()
+            if (wLower.endsWith("'s") && wLower.length > 2) {
+                wLower = wLower.dropLast(2)
+            }
+            wLower = wLower.trim('\'', '-')
+            var summary = db.rawQuery(
                 "SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency FROM words WHERE word_lower = ? LIMIT 1",
                 arrayOf(wLower)
             ).use { c ->
                 if (c.moveToFirst()) c.toWordSummary() else null
-            } ?: return@withContext null
+            }
+
+            // Fallback to irregular inflection table or regular English stemmer
+            if (summary == null) {
+                val resolved = resolveInflectedLemma(db, wLower)
+                if (resolved != null) {
+                    summary = db.rawQuery(
+                        "SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency FROM words WHERE word_lower = ? LIMIT 1",
+                        arrayOf(resolved)
+                    ).use { c ->
+                        if (c.moveToFirst()) c.toWordSummary() else null
+                    }
+                }
+            }
+
+            summary ?: return@withContext null
 
             val defsByPos = LinkedHashMap<String, MutableList<DefinitionSense>>()
             db.rawQuery(
@@ -429,6 +528,30 @@ class DictionaryDatabaseHelper(private val context: Context) {
             }
             list
         }
+
+    private fun resolveInflectedLemma(db: SQLiteDatabase, wordLower: String): String? {
+        // 1. Check bundled irregular inflections table (e.g. went -> go, children -> child, better -> good)
+        val fromTable = runCatching {
+            db.rawQuery(
+                "SELECT lemma_lower FROM inflections WHERE form_lower = ? LIMIT 1",
+                arrayOf(wordLower)
+            ).use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+        }.getOrNull()
+        if (fromTable != null) return fromTable
+
+        // 2. Check regular English morphological candidates (e.g. studied -> study, stopped -> stop)
+        val candidates = MorphologyResolver.candidateLemmas(wordLower)
+        if (candidates.isEmpty()) return null
+        val placeholders = candidates.joinToString(",") { "?" }
+        return db.rawQuery(
+            "SELECT word_lower FROM words WHERE word_lower IN ($placeholders) ORDER BY frequency DESC LIMIT 1",
+            candidates.toTypedArray()
+        ).use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }
 
     private fun computePrefixUpperBound(prefix: String): String {
         val lastChar = prefix.last()

@@ -1,10 +1,12 @@
 package com.personal.dictionary
 
+import com.personal.dictionary.data.MorphologyResolver
 import com.personal.dictionary.data.PhoneticSyllableParser
 import com.personal.dictionary.data.QuizQuestionBuilder
 import com.personal.dictionary.data.WotdDateCalculator
 import com.personal.dictionary.model.WordSummary
 import com.personal.dictionary.notifications.WotdNotificationScheduler
+import com.personal.dictionary.ui.components.ClickableWordTokenizer
 import com.personal.dictionary.ui.components.WordCloudPacker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -139,5 +141,25 @@ class DictionaryLogicTest {
                 assertFalse("Boxes $a and $b should not overlap", overlaps)
             }
         }
+    }
+
+    @Test
+    fun morphologyResolver_generatesExpectedEnglishBaseLemmas() {
+        assertTrue(MorphologyResolver.candidateLemmas("running").contains("run"))
+        assertTrue(MorphologyResolver.candidateLemmas("studied").contains("study"))
+        assertTrue(MorphologyResolver.candidateLemmas("happiest").contains("happy"))
+        assertTrue(MorphologyResolver.candidateLemmas("knives").contains("knife"))
+        assertTrue(MorphologyResolver.candidateLemmas("stopped").contains("stop"))
+        assertTrue(MorphologyResolver.candidateLemmas("making").contains("make"))
+    }
+
+    @Test
+    fun clickableWordTokenizer_preservesTextAndCleansLookupWords() {
+        val sentence = "A person's short-lived, 'ephemeral' joy!"
+        val tokens = ClickableWordTokenizer.tokenize(sentence)
+        assertEquals(sentence, tokens.joinToString("") { it.text })
+
+        val lookupWords = tokens.mapNotNull { it.lookupWord }
+        assertEquals(listOf("A", "person", "short-lived", "ephemeral", "joy"), lookupWords)
     }
 }

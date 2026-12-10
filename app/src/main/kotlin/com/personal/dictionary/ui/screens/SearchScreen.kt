@@ -143,7 +143,7 @@ fun SearchScreen(
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
-                            text = "Search 147,000+ words, pronunciations, and synonyms — or toggle Reverse Search to find words by meaning.",
+                            text = "Search 210,000+ English words, pronunciations, and synonyms — or toggle Reverse Search to find words by meaning.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

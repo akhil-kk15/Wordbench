@@ -62,6 +62,7 @@ import com.personal.dictionary.model.DefinitionSense
 import com.personal.dictionary.model.LookupMode
 import com.personal.dictionary.model.PronunciationStyle
 import com.personal.dictionary.model.WordDetail
+import com.personal.dictionary.ui.components.ClickableDefinitionText
 import com.personal.dictionary.ui.components.PartOfSpeechBadge
 import com.personal.dictionary.ui.components.PhoneticRespellingText
 import com.personal.dictionary.ui.components.PronunciationKeyDialog
@@ -88,6 +89,7 @@ fun WordDetailScreen(
     isLoading: Boolean,
     notFoundWord: String?,
     pronunciationStyle: PronunciationStyle,
+    tapWordsInDefinitions: Boolean = true,
     darkThemeOverride: Boolean? = null,
     onBack: () -> Unit,
     onSelectLookupMode: (LookupMode) -> Unit,
@@ -407,10 +409,20 @@ fun WordDetailScreen(
                                         }
                                     }
 
+                                    if (tapWordsInDefinitions) {
+                                        Text(
+                                            text = "Tap any word in a definition or example to look it up",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                                        )
+                                    }
+
                                     filteredEntries.forEach { (pos, senses) ->
                                         PosDefinitionBlock(
                                             pos = pos,
                                             senses = senses,
+                                            currentWord = detail.word,
+                                            tapWordsEnabled = tapWordsInDefinitions,
                                             isDark = isDark,
                                             onWordClick = onNavigateWord,
                                         )
@@ -532,6 +544,8 @@ private fun ModeTabPill(
 private fun PosDefinitionBlock(
     pos: String,
     senses: List<DefinitionSense>,
+    currentWord: String,
+    tapWordsEnabled: Boolean,
     isDark: Boolean,
     onWordClick: (String) -> Unit,
 ) {
@@ -559,10 +573,17 @@ private fun PosDefinitionBlock(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
+                    ClickableDefinitionText(
                         text = sense.definition,
+                        enabled = tapWordsEnabled,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground,
+                        pressedHighlightColor = FlosimThesaurusBlue,
+                        onWordClick = { tapped ->
+                            if (!tapped.equals(currentWord, ignoreCase = true)) {
+                                onWordClick(tapped)
+                            }
+                        },
                     )
                     sense.examples.forEach { example ->
                         Row(modifier = Modifier.fillMaxWidth()) {
@@ -573,10 +594,17 @@ private fun PosDefinitionBlock(
                                     .background(FlosimAccentGold.copy(alpha = 0.75f)),
                             )
                             Spacer(Modifier.width(10.dp))
-                            Text(
+                            ClickableDefinitionText(
                                 text = "\"$example\"",
+                                enabled = tapWordsEnabled,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                pressedHighlightColor = FlosimThesaurusBlue,
+                                onWordClick = { tapped ->
+                                    if (!tapped.equals(currentWord, ignoreCase = true)) {
+                                        onWordClick(tapped)
+                                    }
+                                },
                             )
                         }
                     }

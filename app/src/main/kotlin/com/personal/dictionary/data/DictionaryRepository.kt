@@ -189,4 +189,7 @@ class DictionaryRepository(
 
     fun setDarkModePreference(mode: Int) =
         preferencesRepo.setDarkModePreference(mode)
+
+    fun setTapWordsInDefinitions(enabled: Boolean) =
+        preferencesRepo.setTapWordsInDefinitions(enabled)
 }

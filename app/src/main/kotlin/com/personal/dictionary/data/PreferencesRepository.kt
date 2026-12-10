@@ -18,6 +18,7 @@ class PreferencesRepository(context: Context) {
         private const val KEY_WOTD_MINUTE = "wotd_notify_minute"
         private const val KEY_TTS_ACCENT = "tts_accent"
         private const val KEY_DARK_MODE = "dark_mode_pref"
+        private const val KEY_TAP_DEF_WORDS = "tap_def_words"
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -38,6 +39,7 @@ class PreferencesRepository(context: Context) {
             wotdNotificationMinute = prefs.getInt(KEY_WOTD_MINUTE, 30),
             ttsAccent = accent,
             darkModePreference = prefs.getInt(KEY_DARK_MODE, 0),
+            tapWordsInDefinitions = prefs.getBoolean(KEY_TAP_DEF_WORDS, true),
         )
     }
 
@@ -67,5 +69,10 @@ class PreferencesRepository(context: Context) {
     fun setDarkModePreference(mode: Int) {
         prefs.edit().putInt(KEY_DARK_MODE, mode.coerceIn(0, 2)).apply()
         _preferences.value = _preferences.value.copy(darkModePreference = mode.coerceIn(0, 2))
+    }
+
+    fun setTapWordsInDefinitions(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_TAP_DEF_WORDS, enabled).apply()
+        _preferences.value = _preferences.value.copy(tapWordsInDefinitions = enabled)
     }
 }

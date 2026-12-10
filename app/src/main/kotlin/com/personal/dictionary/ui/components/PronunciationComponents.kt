@@ -31,10 +31,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -307,5 +312,90 @@ fun PronunciationKeyDialog(onDismiss: () -> Unit) {
                 Text("Got it")
             }
         },
+    )
+}
+
+object ClickableWordTokenizer {
+    data class TextToken(val text: String, val lookupWord: String?)
+
+    private val tokenRegex = Regex("([A-Za-z]+(?:['’\\-][A-Za-z]+)*|[^A-Za-z]+)")
+
+    fun tokenize(input: String): List<TextToken> {
+        if (input.isEmpty()) return emptyList()
+        return tokenRegex.findAll(input).map { match ->
+            val raw = match.value
+            if (raw.any(Char::isLetter)) {
+                val cleaned = cleanWordForLookup(raw)
+                TextToken(text = raw, lookupWord = cleaned.takeIf { it.isNotEmpty() })
+            } else {
+                TextToken(text = raw, lookupWord = null)
+            }
+        }.toList()
+    }
+
+    fun cleanWordForLookup(raw: String): String {
+        var s = raw.trim().replace('’', '\'')
+        if (s.endsWith("'s", ignoreCase = true) && s.length > 2) {
+            s = s.dropLast(2)
+        }
+        return s.trim('\'', '-')
+    }
+}
+
+/**
+ * Renders definition or example text where every individual word can be tapped
+ * to jump directly to that word's dictionary entry.
+ */
+@Composable
+fun ClickableDefinitionText(
+    text: String,
+    enabled: Boolean,
+    style: TextStyle,
+    color: Color,
+    onWordClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    pressedHighlightColor: Color = MaterialTheme.colorScheme.primary,
+) {
+    if (!enabled) {
+        Text(
+            text = text,
+            style = style,
+            color = color,
+            modifier = modifier,
+        )
+        return
+    }
+
+    val tokens = ClickableWordTokenizer.tokenize(text)
+    val annotated = buildAnnotatedString {
+        for (token in tokens) {
+            val lookup = token.lookupWord
+            if (lookup != null) {
+                val link = LinkAnnotation.Clickable(
+                    tag = lookup,
+                    styles = TextLinkStyles(
+                        style = SpanStyle(color = color),
+                        pressedStyle = SpanStyle(
+                            color = pressedHighlightColor,
+                            textDecoration = TextDecoration.Underline,
+                        ),
+                    ),
+                    linkInteractionListener = { onWordClick(lookup) },
+                )
+                withLink(link) {
+                    append(token.text)
+                }
+            } else {
+                withStyle(SpanStyle(color = color)) {
+                    append(token.text)
+                }
+            }
+        }
+    }
+
+    Text(
+        text = annotated,
+        style = style,
+        modifier = modifier,
     )
 }

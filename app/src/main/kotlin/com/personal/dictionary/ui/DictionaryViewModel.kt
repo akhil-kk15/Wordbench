@@ -356,6 +356,10 @@ class DictionaryViewModel(
         repository.setDarkModePreference(mode)
     }
 
+    fun setTapWordsInDefinitions(enabled: Boolean) {
+        repository.setTapWordsInDefinitions(enabled)
+    }
+
     class Factory(
         private val repository: DictionaryRepository,
         private val speaker: PronunciationSpeaker,
