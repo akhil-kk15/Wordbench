@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Wordbench</string>
+    <string name="widget_wotd_label">Word of the Day</string>
+    <string name="widget_wotd_description">Shows today\'s offline Word of the Day with phonetic pronunciation and definition.</string>
+</resources>
