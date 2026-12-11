@@ -45,12 +45,12 @@ import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SlowMotionVideo
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.personal.dictionary.ui.components.FlosimRectChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -407,19 +407,19 @@ fun WordDetailScreen(
                                     if (posList.size > 1) {
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             item {
-                                                FilterChip(
+                                                FlosimRectChip(
+                                                    label = "All",
                                                     selected = selectedPosFilter == null,
                                                     onClick = { selectedPosFilter = null },
-                                                    label = { Text("All") },
                                                 )
                                             }
                                             items(posList) { pos ->
-                                                FilterChip(
+                                                FlosimRectChip(
+                                                    label = pos,
                                                     selected = selectedPosFilter == pos,
                                                     onClick = {
                                                         selectedPosFilter = if (selectedPosFilter == pos) null else pos
                                                     },
-                                                    label = { Text(pos) },
                                                 )
                                             }
                                         }

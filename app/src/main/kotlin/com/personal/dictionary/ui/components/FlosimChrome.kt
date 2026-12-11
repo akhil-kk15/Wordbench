@@ -479,3 +479,107 @@ private fun FlosimNavItem(
         )
     }
 }
+
+/**
+ * Crisp 3dp rectangular segmented selector matching Wordbench's Listen / Slow controls.
+ */
+@Composable
+fun FlosimSegmentedBar(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
+    val inactiveBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val inactiveText = MaterialTheme.colorScheme.onBackground
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(42.dp)
+            .border(1.dp, borderColor, RoundedCornerShape(3.dp))
+            .background(inactiveBg, RoundedCornerShape(3.dp)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        options.forEachIndexed { idx, label ->
+            val selected = idx == selectedIndex
+            val segBg by animateColorAsState(
+                targetValue = if (selected) FlosimThesaurusBlue else Color.Transparent,
+                animationSpec = tween(180),
+                label = "seg_bg_$idx",
+            )
+            val segFg by animateColorAsState(
+                targetValue = if (selected) Color.White else inactiveText.copy(alpha = 0.82f),
+                animationSpec = tween(180),
+                label = "seg_fg_$idx",
+            )
+            if (idx > 0) {
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .background(borderColor),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(segBg)
+                    .clickable { onSelect(idx) }
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    color = segFg,
+                    fontSize = 14.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Crisp 3dp rectangular filter chip matching Wordbench's geometric aesthetic.
+ */
+@Composable
+fun FlosimRectChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val bg by animateColorAsState(
+        targetValue = if (selected) FlosimThesaurusBlue else MaterialTheme.colorScheme.surfaceContainerLow,
+        animationSpec = tween(160),
+        label = "rect_chip_bg",
+    )
+    val fg by animateColorAsState(
+        targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+        animationSpec = tween(160),
+        label = "rect_chip_fg",
+    )
+    val border = if (selected) FlosimThesaurusBlue else MaterialTheme.colorScheme.outlineVariant
+
+    Box(
+        modifier = modifier
+            .height(34.dp)
+            .background(bg, RoundedCornerShape(3.dp))
+            .border(1.dp, border, RoundedCornerShape(3.dp))
+            .springClickable(scaleDown = 0.95f, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = fg,
+            fontSize = 13.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+        )
+    }
+}

@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -451,10 +452,12 @@ private fun PackedCloudWordItem(
     generation: Int,
     onClick: () -> Unit,
 ) {
-    val alphaAnim = remember(generation) { Animatable(0f) }
-    val scaleAnim = remember(generation) { Animatable(0.88f) }
+    val inPreview = LocalInspectionMode.current
+    val alphaAnim = remember(generation) { Animatable(if (inPreview) 1f else 0f) }
+    val scaleAnim = remember(generation) { Animatable(if (inPreview) 1f else 0.88f) }
 
     LaunchedEffect(generation, spec.rawWord) {
+        if (inPreview) return@LaunchedEffect
         delay((staggerIndex * 14L).coerceAtMost(420L))
         launch { alphaAnim.animateTo(1f, tween(300, easing = FastOutSlowInEasing)) }
         launch {

@@ -13,9 +13,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,27 +31,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,14 +56,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.personal.dictionary.model.QuizQuestion
 import com.personal.dictionary.model.StudyDeckSource
 import com.personal.dictionary.model.WordSummary
+import com.personal.dictionary.ui.components.FlosimRectChip
+import com.personal.dictionary.ui.components.FlosimSegmentedBar
 import com.personal.dictionary.ui.components.PartOfSpeechBadge
 import com.personal.dictionary.ui.components.PhoneticRespellingText
+import com.personal.dictionary.ui.theme.FlosimAccentGold
+import com.personal.dictionary.ui.theme.FlosimThesaurusBlue
 
 @Composable
 fun StudyScreen(
@@ -112,52 +112,41 @@ fun StudyScreen(
             color = MaterialTheme.colorScheme.onBackground,
         )
 
-        // Deck Source Selector
+        // Sharp rectangular Deck Source Selector
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                FilterChip(
+                FlosimRectChip(
+                    label = "Word of the Day",
                     selected = source == StudyDeckSource.WORD_OF_THE_DAY,
                     onClick = { onSelectSource(StudyDeckSource.WORD_OF_THE_DAY) },
-                    label = { Text("Word of the Day") },
                 )
             }
             item {
-                FilterChip(
+                FlosimRectChip(
+                    label = "Saved Words",
                     selected = source == StudyDeckSource.SAVED_WORDS,
                     onClick = { onSelectSource(StudyDeckSource.SAVED_WORDS) },
-                    label = { Text("Saved Words") },
                 )
             }
             item {
-                FilterChip(
+                FlosimRectChip(
+                    label = "Curated Mix",
                     selected = source == StudyDeckSource.MIXED_VOCABULARY,
                     onClick = { onSelectSource(StudyDeckSource.MIXED_VOCABULARY) },
-                    label = { Text("Curated Mix") },
                 )
             }
         }
 
-        // Mode Switcher: Flashcards | Quiz
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
-                selected = mode == 0,
-                onClick = { mode = 0 },
-                shape = SegmentedButtonDefaults.itemShape(0, 2),
-            ) {
-                Text("Flashcards")
-            }
-            SegmentedButton(
-                selected = mode == 1,
-                onClick = { mode = 1 },
-                shape = SegmentedButtonDefaults.itemShape(1, 2),
-            ) {
-                Text("Quiz")
-            }
-        }
+        // Crisp 3dp rectangular Mode Switcher: Flashcards | Quiz
+        FlosimSegmentedBar(
+            options = listOf("Flashcards", "Quiz"),
+            selectedIndex = mode,
+            onSelect = { mode = it },
+        )
 
         if (isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = FlosimThesaurusBlue)
             }
         } else if (mode == 0) {
             FlashcardsPane(
@@ -229,46 +218,47 @@ private fun FlashcardsPane(
     }
 
     if (index >= cards.size) {
-        // Completed session summary
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                tonalElevation = 1.dp,
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(3.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(3.dp))
+                    .padding(28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(28.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(52.dp),
+                )
+                Text(
+                    text = "Deck Complete!",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = "You knew $knownCount of ${cards.size} words.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                Button(
+                    onClick = onRestart,
+                    shape = RoundedCornerShape(3.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = FlosimThesaurusBlue,
+                        contentColor = Color.White,
+                    ),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(56.dp),
-                    )
-                    Text(
-                        text = "Deck Complete!",
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        text = "You knew $knownCount of ${cards.size} words.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Button(
-                        onClick = onRestart,
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Shuffle & Study Again")
-                    }
+                    Icon(Icons.Rounded.Refresh, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Shuffle & Study Again")
                 }
             }
         }
@@ -280,7 +270,7 @@ private fun FlashcardsPane(
 
     Column(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -303,7 +293,9 @@ private fun FlashcardsPane(
             progress = { (index.toFloat() / cards.size.coerceAtLeast(1)).coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp),
+                .height(3.dp),
+            color = FlosimThesaurusBlue,
+            trackColor = MaterialTheme.colorScheme.outlineVariant,
         )
 
         val flipRotation by animateFloatAsState(
@@ -316,7 +308,7 @@ private fun FlashcardsPane(
         )
         val density = LocalDensity.current.density
 
-        Card(
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -325,18 +317,15 @@ private fun FlashcardsPane(
                     cameraDistance = 14f * density
                 }
                 .clickable(onClick = onFlip),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+            shape = RoundedCornerShape(3.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             val showingBack = flipRotation > 90f
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // Un-mirror the back face so text reads left-to-right cleanly
                         rotationY = if (showingBack) 180f else 0f
                     }
                     .padding(24.dp),
@@ -349,14 +338,14 @@ private fun FlashcardsPane(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                             contentDescription = "Pronounce",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = FlosimThesaurusBlue,
                         )
                     }
                     IconButton(onClick = { onToggleBookmark(card) }) {
                         Icon(
                             imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                             contentDescription = "Bookmark",
-                            tint = if (isBookmarked) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (isBookmarked) FlosimAccentGold else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -372,7 +361,7 @@ private fun FlashcardsPane(
                         Text(
                             text = card.word,
                             style = MaterialTheme.typography.displayMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onBackground,
                             textAlign = TextAlign.Center,
                         )
                         if (!card.phonetic.isNullOrBlank()) {
@@ -402,51 +391,62 @@ private fun FlashcardsPane(
                         Text(
                             text = card.word,
                             style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = FlosimThesaurusBlue,
                             textAlign = TextAlign.Center,
                         )
                         PartOfSpeechBadge(pos = card.primaryPos)
                         Text(
                             text = card.shortDef,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onBackground,
                             textAlign = TextAlign.Center,
                         )
                         TextButton(onClick = { onOpenWord(card.word) }) {
-                            Text("View Full Entry & Examples")
+                            Text("View Full Entry & Examples", color = FlosimThesaurusBlue)
                         }
                     }
                 }
             }
         }
 
+        // Sharp 3dp rectangular Still Learning / Got It buttons matching Listen / Slow
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(bottom = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OutlinedButton(
                 onClick = { onAnswer(false) },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(3.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier
                     .weight(1f)
-                    .height(50.dp),
+                    .height(46.dp),
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(18.dp),
+                )
                 Spacer(Modifier.width(6.dp))
-                Text("Still Learning")
+                Text("Still Learning", color = MaterialTheme.colorScheme.onBackground)
             }
             Button(
                 onClick = { onAnswer(true) },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(3.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = FlosimThesaurusBlue,
+                    contentColor = Color.White,
+                ),
                 modifier = Modifier
                     .weight(1f)
-                    .height(50.dp),
+                    .height(46.dp),
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Got It")
+                Text("Got It", fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -493,62 +493,66 @@ private fun QuizPane(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                tonalElevation = 1.dp,
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(3.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(3.dp))
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                Text(
+                    text = "$score / ${questions.size}",
+                    style = MaterialTheme.typography.displayMedium,
+                    color = FlosimThesaurusBlue,
+                )
+                Text(
+                    text = when {
+                        pct >= 90 -> "Lexicographer Level!"
+                        pct >= 70 -> "Great Vocabulary!"
+                        pct >= 50 -> "Solid Progress!"
+                        else -> "Keep Practicing!"
+                    },
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Button(
+                    onClick = onRestart,
+                    shape = RoundedCornerShape(3.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = FlosimThesaurusBlue,
+                        contentColor = Color.White,
+                    ),
                 ) {
-                    Text(
-                        text = "$score / ${questions.size}",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = when {
-                            pct >= 90 -> "Lexicographer Level!"
-                            pct >= 70 -> "Great Vocabulary!"
-                            pct >= 50 -> "Solid Progress!"
-                            else -> "Keep Practicing!"
-                        },
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Button(
-                        onClick = onRestart,
-                        shape = RoundedCornerShape(14.dp),
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("New Quiz Round")
-                    }
+                    Icon(Icons.Rounded.Refresh, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("New Quiz Round")
                 }
             }
 
             Text(
                 text = "Words in This Round",
                 style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             questions.forEach { q ->
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onOpenWord(q.word.word) },
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = RoundedCornerShape(3.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(q.word.word, style = MaterialTheme.typography.titleMedium)
+                            Text(q.word.word, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                             Text(
                                 q.promptDefinition,
                                 style = MaterialTheme.typography.bodySmall,
@@ -559,7 +563,7 @@ private fun QuizPane(
                             Icon(
                                 Icons.AutoMirrored.Rounded.VolumeUp,
                                 contentDescription = "Speak",
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = FlosimThesaurusBlue,
                             )
                         }
                     }
@@ -590,7 +594,7 @@ private fun QuizPane(
             Text(
                 text = "Score: $score",
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = FlosimThesaurusBlue,
             )
         }
 
@@ -598,10 +602,12 @@ private fun QuizPane(
             progress = { ((index + 1).toFloat() / questions.size).coerceIn(0f, 1f) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp),
+                .height(3.dp),
+            color = FlosimThesaurusBlue,
+            trackColor = MaterialTheme.colorScheme.outlineVariant,
         )
 
-        // Definition Prompt Card with smooth question transition
+        // Definition Prompt Box with smooth question transition
         AnimatedContent(
             targetState = current,
             transitionSpec = {
@@ -612,12 +618,12 @@ private fun QuizPane(
         ) { question ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                tonalElevation = 1.dp,
+                shape = RoundedCornerShape(3.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Row(
@@ -627,7 +633,7 @@ private fun QuizPane(
                         Text(
                             text = "WHICH WORD MEANS…",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = FlosimThesaurusBlue,
                             fontWeight = FontWeight.Bold,
                         )
                         PartOfSpeechBadge(pos = question.word.primaryPos)
@@ -635,23 +641,23 @@ private fun QuizPane(
                     Text(
                         text = question.promptDefinition,
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                 }
             }
         }
 
-        // Answer Options
+        // Sharp 3dp rectangular Answer Options
         current.options.forEach { option ->
             val answered = selectedOption != null
             val isSelected = selectedOption == option
             val isCorrect = option.equals(current.correctAnswer, ignoreCase = true)
 
             val containerColor = when {
-                !answered -> MaterialTheme.colorScheme.surfaceContainerLowest
+                !answered -> MaterialTheme.colorScheme.surfaceContainerLow
                 isCorrect -> MaterialTheme.colorScheme.tertiaryContainer
                 isSelected -> MaterialTheme.colorScheme.errorContainer
-                else -> MaterialTheme.colorScheme.surfaceContainerLow
+                else -> MaterialTheme.colorScheme.surfaceContainerLowest
             }
             val borderColor = when {
                 !answered -> MaterialTheme.colorScheme.outlineVariant
@@ -660,7 +666,7 @@ private fun QuizPane(
                 else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
             }
             val textColor = when {
-                !answered -> MaterialTheme.colorScheme.onSurface
+                !answered -> MaterialTheme.colorScheme.onBackground
                 isCorrect -> MaterialTheme.colorScheme.onTertiaryContainer
                 isSelected -> MaterialTheme.colorScheme.onErrorContainer
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -670,9 +676,9 @@ private fun QuizPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(enabled = !answered) { onSelectOption(option) },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(3.dp),
                 color = containerColor,
-                border = BorderStroke(1.5.dp, borderColor),
+                border = BorderStroke(1.dp, borderColor),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -701,9 +707,10 @@ private fun QuizPane(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilledTonalButton(
+                OutlinedButton(
                     onClick = { onSpeak(current.correctAnswer) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(3.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -711,7 +718,11 @@ private fun QuizPane(
                 }
                 Button(
                     onClick = onNext,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(3.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = FlosimThesaurusBlue,
+                        contentColor = Color.White,
+                    ),
                     modifier = Modifier.weight(1f),
                 ) {
                     Text(if (index + 1 == questions.size) "See Results" else "Next Question")

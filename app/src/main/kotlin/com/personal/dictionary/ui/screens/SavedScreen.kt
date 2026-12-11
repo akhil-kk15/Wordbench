@@ -25,17 +25,17 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.personal.dictionary.ui.components.FlosimSegmentedBar
+import com.personal.dictionary.ui.theme.FlosimThesaurusBlue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -86,22 +86,11 @@ fun SavedScreen(
             color = MaterialTheme.colorScheme.onBackground,
         )
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
-                selected = selectedTab == 0,
-                onClick = { selectedTab = 0 },
-                shape = SegmentedButtonDefaults.itemShape(0, 2),
-            ) {
-                Text("Saved (${savedWords.size})")
-            }
-            SegmentedButton(
-                selected = selectedTab == 1,
-                onClick = { selectedTab = 1 },
-                shape = SegmentedButtonDefaults.itemShape(1, 2),
-            ) {
-                Text("History (${searchHistory.size})")
-            }
-        }
+        FlosimSegmentedBar(
+            options = listOf("Saved (${savedWords.size})", "History (${searchHistory.size})"),
+            selectedIndex = selectedTab,
+            onSelect = { selectedTab = it },
+        )
 
         if (selectedTab == 0) {
             if (savedWords.isEmpty()) {
@@ -129,12 +118,16 @@ fun SavedScreen(
                             }
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(3.dp),
                         modifier = Modifier.weight(1f),
                     )
-                    FilledTonalButton(
+                    Button(
                         onClick = onStudySavedWords,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(3.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = FlosimThesaurusBlue,
+                            contentColor = androidx.compose.ui.graphics.Color.White,
+                        ),
                     ) {
                         Icon(Icons.Rounded.School, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))

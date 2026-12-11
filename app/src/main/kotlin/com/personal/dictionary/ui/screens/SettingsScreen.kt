@@ -21,16 +21,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import com.personal.dictionary.ui.components.FlosimRectChip
+import com.personal.dictionary.ui.components.FlosimSegmentedBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,22 +96,16 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    val styles = listOf(
-                        PronunciationStyle.PHONETIC_RESPELLING to "Phonetic",
-                        PronunciationStyle.IPA to "IPA",
-                        PronunciationStyle.BOTH to "Both",
-                    )
-                    styles.forEachIndexed { idx, (style, label) ->
-                        SegmentedButton(
-                            selected = preferences.pronunciationStyle == style,
-                            onClick = { onSetPronunciationStyle(style) },
-                            shape = SegmentedButtonDefaults.itemShape(idx, styles.size),
-                        ) {
-                            Text(label)
-                        }
-                    }
-                }
+                val styles = listOf(
+                    PronunciationStyle.PHONETIC_RESPELLING to "Phonetic",
+                    PronunciationStyle.IPA to "IPA",
+                    PronunciationStyle.BOTH to "Both",
+                )
+                FlosimSegmentedBar(
+                    options = styles.map { it.second },
+                    selectedIndex = styles.indexOfFirst { it.first == preferences.pronunciationStyle }.coerceAtLeast(0),
+                    onSelect = { idx -> onSetPronunciationStyle(styles[idx].first) },
+                )
 
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 4.dp),
@@ -125,17 +117,12 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    TtsAccent.entries.forEachIndexed { idx, accent ->
-                        SegmentedButton(
-                            selected = preferences.ttsAccent == accent,
-                            onClick = { onSetTtsAccent(accent) },
-                            shape = SegmentedButtonDefaults.itemShape(idx, TtsAccent.entries.size),
-                        ) {
-                            Text(accent.label)
-                        }
-                    }
-                }
+                val accents = TtsAccent.entries
+                FlosimSegmentedBar(
+                    options = accents.map { it.label },
+                    selectedIndex = accents.indexOf(preferences.ttsAccent).coerceAtLeast(0),
+                    onSelect = { idx -> onSetTtsAccent(accents[idx]) },
+                )
             }
         }
 
@@ -190,10 +177,10 @@ fun SettingsScreen(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(reminderPresets.size) { i ->
                             val (h, m, label) = reminderPresets[i]
-                            FilterChip(
+                            FlosimRectChip(
+                                label = label,
                                 selected = preferences.wotdNotificationHour == h && preferences.wotdNotificationMinute == m,
                                 onClick = { onSetWotdNotification(true, h, m) },
-                                label = { Text(label) },
                             )
                         }
                     }
@@ -269,17 +256,11 @@ fun SettingsScreen(
         item {
             SettingsPanel(title = "APPEARANCE") {
                 val modes = listOf(0 to "Black", 1 to "Light", 2 to "System")
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { idx, (code, label) ->
-                        SegmentedButton(
-                            selected = preferences.darkModePreference == code,
-                            onClick = { onSetDarkMode(code) },
-                            shape = SegmentedButtonDefaults.itemShape(idx, modes.size),
-                        ) {
-                            Text(label)
-                        }
-                    }
-                }
+                FlosimSegmentedBar(
+                    options = modes.map { it.second },
+                    selectedIndex = modes.indexOfFirst { it.first == preferences.darkModePreference }.coerceAtLeast(0),
+                    onSelect = { idx -> onSetDarkMode(modes[idx].first) },
+                )
             }
         }
 
