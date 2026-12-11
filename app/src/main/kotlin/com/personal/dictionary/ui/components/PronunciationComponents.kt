@@ -399,3 +399,66 @@ fun ClickableDefinitionText(
         modifier = modifier,
     )
 }
+
+/**
+ * Renders a usage sentence with occurrences of [highlightWord] emphasized in bold accent color,
+ * while optionally keeping every other word clickable to jump to its definition.
+ */
+@Composable
+fun HighlightedUsageSentenceText(
+    sentence: String,
+    highlightWord: String,
+    tapWordsEnabled: Boolean,
+    style: TextStyle,
+    baseColor: Color,
+    highlightColor: Color,
+    onWordClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tokens = ClickableWordTokenizer.tokenize(sentence)
+    val targetLower = highlightWord.trim().lowercase()
+    val annotated = buildAnnotatedString {
+        for (token in tokens) {
+            val lookup = token.lookupWord
+            val isTarget = lookup != null && (
+                lookup.equals(targetLower, ignoreCase = true) ||
+                    (targetLower.length >= 4 && lookup.lowercase().startsWith(targetLower) && lookup.length <= targetLower.length + 3)
+                )
+            if (isTarget) {
+                withStyle(
+                    SpanStyle(
+                        color = highlightColor,
+                        fontWeight = FontWeight.Bold,
+                    )
+                ) {
+                    append(token.text)
+                }
+            } else if (lookup != null && tapWordsEnabled) {
+                val link = LinkAnnotation.Clickable(
+                    tag = lookup,
+                    styles = TextLinkStyles(
+                        style = SpanStyle(color = baseColor),
+                        pressedStyle = SpanStyle(
+                            color = highlightColor,
+                            textDecoration = TextDecoration.Underline,
+                        ),
+                    ),
+                    linkInteractionListener = { onWordClick(lookup) },
+                )
+                withLink(link) {
+                    append(token.text)
+                }
+            } else {
+                withStyle(SpanStyle(color = baseColor)) {
+                    append(token.text)
+                }
+            }
+        }
+    }
+
+    Text(
+        text = annotated,
+        style = style,
+        modifier = modifier,
+    )
+}

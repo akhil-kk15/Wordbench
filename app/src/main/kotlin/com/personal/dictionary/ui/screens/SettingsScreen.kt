@@ -56,6 +56,7 @@ fun SettingsScreen(
     onSendTestNotification: () -> Unit,
     onSetDarkMode: (Int) -> Unit,
     onSetTapWordsInDefinitions: (Boolean) -> Unit,
+    onSetShowUsageInSentence: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -231,6 +232,34 @@ fun SettingsScreen(
                     Switch(
                         checked = preferences.tapWordsInDefinitions,
                         onCheckedChange = onSetTapWordsInDefinitions,
+                    )
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Show usage in a sentence",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            text = "Automatically expand example sentences with the word highlighted on each entry",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = preferences.showUsageInSentence,
+                        onCheckedChange = onSetShowUsageInSentence,
                     )
                 }
             }

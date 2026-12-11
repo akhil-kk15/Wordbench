@@ -192,4 +192,7 @@ class DictionaryRepository(
 
     fun setTapWordsInDefinitions(enabled: Boolean) =
         preferencesRepo.setTapWordsInDefinitions(enabled)
+
+    fun setShowUsageInSentence(enabled: Boolean) =
+        preferencesRepo.setShowUsageInSentence(enabled)
 }

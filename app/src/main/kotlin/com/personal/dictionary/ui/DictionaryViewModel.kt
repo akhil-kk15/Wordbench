@@ -360,6 +360,10 @@ class DictionaryViewModel(
         repository.setTapWordsInDefinitions(enabled)
     }
 
+    fun setShowUsageInSentence(enabled: Boolean) {
+        repository.setShowUsageInSentence(enabled)
+    }
+
     class Factory(
         private val repository: DictionaryRepository,
         private val speaker: PronunciationSpeaker,

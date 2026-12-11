@@ -248,6 +248,7 @@ fun DictionaryAppRoot(
                                 notFoundWord = uiState.detailNotFoundWord,
                                 pronunciationStyle = preferences.pronunciationStyle,
                                 tapWordsInDefinitions = preferences.tapWordsInDefinitions,
+                                showUsageInSentenceDefault = preferences.showUsageInSentence,
                                 darkThemeOverride = isDark,
                                 onBack = { popOverlay() },
                                 onSelectLookupMode = { viewModel.setLookupMode(it) },
@@ -371,6 +372,7 @@ fun DictionaryAppRoot(
                                 },
                                 onSetDarkMode = { viewModel.setDarkModePreference(it) },
                                 onSetTapWordsInDefinitions = { viewModel.setTapWordsInDefinitions(it) },
+                                onSetShowUsageInSentence = { viewModel.setShowUsageInSentence(it) },
                             )
                         }
                     }

@@ -3,7 +3,10 @@ package com.personal.dictionary
 import com.personal.dictionary.data.MorphologyResolver
 import com.personal.dictionary.data.PhoneticSyllableParser
 import com.personal.dictionary.data.QuizQuestionBuilder
+import com.personal.dictionary.data.WordUsageProvider
 import com.personal.dictionary.data.WotdDateCalculator
+import com.personal.dictionary.model.DefinitionSense
+import com.personal.dictionary.model.WordDetail
 import com.personal.dictionary.model.WordSummary
 import com.personal.dictionary.notifications.WotdNotificationScheduler
 import com.personal.dictionary.ui.components.ClickableWordTokenizer
@@ -161,5 +164,56 @@ class DictionaryLogicTest {
 
         val lookupWords = tokens.mapNotNull { it.lookupWord }
         assertEquals(listOf("A", "person", "short-lived", "ephemeral", "joy"), lookupWords)
+    }
+
+    @Test
+    fun wordUsageProvider_adaptsSynsetQuotesAndUsesPhoneticArticles() {
+        // 1. Synonym-substituted WordNet synset example
+        val mellifluous = WordDetail(
+            id = 1L,
+            word = "mellifluous",
+            phonetic = "muh-LIF-loo-uhs",
+            ipa = null,
+            primaryPos = "adjective",
+            shortDef = "Pleasing to the ear",
+            definitionsByPos = mapOf(
+                "adjective" to listOf(
+                    DefinitionSense(1L, "adjective", 0, "Pleasing to the ear", listOf("the dulcet tones of the cello"), listOf("dulcet"), emptyList())
+                )
+            ),
+            synonyms = listOf("dulcet"),
+            antonyms = emptyList(),
+            relatedWords = emptyList(),
+        )
+        val usages = WordUsageProvider.buildUsageSentences(mellifluous)
+        assertTrue(usages.isNotEmpty())
+        assertTrue(usages[0].isCorpusQuote)
+        assertEquals("The mellifluous tones of the cello.", usages[0].sentence)
+
+        // 2. Fallback grammatical usage with phonetic a/an accuracy
+        assertEquals("a", WordUsageProvider.indefiniteArticle("ubiquitous", "yoo-BIK-wi-tuhs"))
+        assertEquals("an", WordUsageProvider.indefiniteArticle("ephemeral", "ih-FEM-er-uhl"))
+        assertEquals("an", WordUsageProvider.indefiniteArticle("algorithm", "AL-guh-ri-thuhm"))
+
+        val algorithm = WordDetail(
+            id = 2L,
+            word = "algorithm",
+            phonetic = "AL-guh-ri-thuhm",
+            ipa = null,
+            primaryPos = "noun",
+            shortDef = "A step-by-step procedure for solving a problem",
+            definitionsByPos = mapOf(
+                "noun" to listOf(
+                    DefinitionSense(2L, "noun", 0, "A step-by-step procedure for solving a problem", emptyList(), emptyList(), emptyList())
+                )
+            ),
+            synonyms = emptyList(),
+            antonyms = emptyList(),
+            relatedWords = emptyList(),
+        )
+        val algoUsages = WordUsageProvider.buildUsageSentences(algorithm)
+        assertTrue(algoUsages.isNotEmpty())
+        assertFalse(algoUsages[0].isCorpusQuote)
+        assertTrue(algoUsages[0].sentence.contains("an algorithm", ignoreCase = true))
     }
 }

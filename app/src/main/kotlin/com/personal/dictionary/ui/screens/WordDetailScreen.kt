@@ -2,10 +2,13 @@ package com.personal.dictionary.ui.screens
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -36,6 +39,9 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SlowMotionVideo
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,11 +64,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.personal.dictionary.data.UsageSentence
+import com.personal.dictionary.data.WordUsageProvider
 import com.personal.dictionary.model.DefinitionSense
 import com.personal.dictionary.model.LookupMode
 import com.personal.dictionary.model.PronunciationStyle
 import com.personal.dictionary.model.WordDetail
 import com.personal.dictionary.ui.components.ClickableDefinitionText
+import com.personal.dictionary.ui.components.HighlightedUsageSentenceText
 import com.personal.dictionary.ui.components.PartOfSpeechBadge
 import com.personal.dictionary.ui.components.PhoneticRespellingText
 import com.personal.dictionary.ui.components.PronunciationKeyDialog
@@ -90,6 +99,7 @@ fun WordDetailScreen(
     notFoundWord: String?,
     pronunciationStyle: PronunciationStyle,
     tapWordsInDefinitions: Boolean = true,
+    showUsageInSentenceDefault: Boolean = true,
     darkThemeOverride: Boolean? = null,
     onBack: () -> Unit,
     onSelectLookupMode: (LookupMode) -> Unit,
@@ -102,6 +112,12 @@ fun WordDetailScreen(
     val isDark = darkThemeOverride ?: isSystemInDarkTheme()
     var selectedPosFilter by remember(detail?.id) { mutableStateOf<String?>(null) }
     var showPronKeyDialog by remember { mutableStateOf(false) }
+    var usageExpanded by remember(detail?.id, showUsageInSentenceDefault) {
+        mutableStateOf(showUsageInSentenceDefault)
+    }
+    val usageSentences = remember(detail?.id) {
+        if (detail != null) WordUsageProvider.buildUsageSentences(detail, maxCount = 3) else emptyList()
+    }
 
     if (showPronKeyDialog) {
         PronunciationKeyDialog(onDismiss = { showPronKeyDialog = false })
@@ -409,6 +425,18 @@ fun WordDetailScreen(
                                         }
                                     }
 
+                                    if (usageSentences.isNotEmpty()) {
+                                        UsageInSentencePanel(
+                                            word = detail.word,
+                                            usages = usageSentences,
+                                            expanded = usageExpanded,
+                                            tapWordsEnabled = tapWordsInDefinitions,
+                                            onToggleExpanded = { usageExpanded = !usageExpanded },
+                                            onSpeakSentence = { sentence -> onSpeak(sentence, false) },
+                                            onWordClick = onNavigateWord,
+                                        )
+                                    }
+
                                     if (tapWordsInDefinitions) {
                                         Text(
                                             text = "Tap any word in a definition or example to look it up",
@@ -616,6 +644,129 @@ private fun PosDefinitionBlock(
                             contentColor = if (isDark) SynonymChipFgDark else SynonymChipFgLight,
                             onWordClick = onWordClick,
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UsageInSentencePanel(
+    word: String,
+    usages: List<UsageSentence>,
+    expanded: Boolean,
+    tapWordsEnabled: Boolean,
+    onToggleExpanded: () -> Unit,
+    onSpeakSentence: (String) -> Unit,
+    onWordClick: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(3.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(3.dp)),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggleExpanded)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FormatQuote,
+                    contentDescription = null,
+                    tint = FlosimAccentGold,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = "USAGE IN A SENTENCE",
+                    color = FlosimAccentGold,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.9.sp,
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = if (expanded) "HIDE" else "SHOW (${usages.size})",
+                    color = FlosimThesaurusBlue,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = if (expanded) "Hide usage examples" else "Show usage examples",
+                    tint = FlosimThesaurusBlue,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(tween(220)) + fadeIn(tween(200)),
+            exit = shrinkVertically(tween(180)) + fadeOut(tween(150)),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 8.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                usages.forEachIndexed { idx, item ->
+                    if (idx > 0) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            HighlightedUsageSentenceText(
+                                sentence = item.sentence,
+                                highlightWord = word,
+                                tapWordsEnabled = tapWordsEnabled,
+                                style = MaterialTheme.typography.bodyLarge,
+                                baseColor = MaterialTheme.colorScheme.onBackground,
+                                highlightColor = FlosimThesaurusBlue,
+                                onWordClick = { tapped ->
+                                    if (!tapped.equals(word, ignoreCase = true)) {
+                                        onWordClick(tapped)
+                                    }
+                                },
+                            )
+                            Text(
+                                text = "${item.pos} • ${if (item.isCorpusQuote) "Corpus example" else "Usage pattern"}",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+                                fontSize = 11.sp,
+                            )
+                        }
+                        IconButton(
+                            onClick = { onSpeakSentence(item.sentence) },
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = "Listen to example sentence",
+                                tint = FlosimThesaurusBlue,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
                     }
                 }
             }

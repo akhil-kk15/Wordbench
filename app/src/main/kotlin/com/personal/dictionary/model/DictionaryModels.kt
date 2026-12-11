@@ -88,6 +88,7 @@ data class UserPreferences(
     val ttsAccent: TtsAccent = TtsAccent.US,
     val darkModePreference: Int = 0, // 0 = Dark (Black), 1 = Light, 2 = System
     val tapWordsInDefinitions: Boolean = true,
+    val showUsageInSentence: Boolean = true,
 )
 
 enum class TtsAccent(val label: String) {
