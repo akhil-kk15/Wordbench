@@ -23,21 +23,35 @@ import kotlin.random.Random
 class DictionaryLogicTest {
 
     @Test
-    fun wotdDateCalculator_isDeterministicAndCyclesCleanly() {
-        val poolSize = 734
-        val day1 = LocalDate.of(2026, 12, 10)
-        val day2 = day1.plusDays(1)
-        val dayCycle = day1.plusDays(poolSize.toLong())
+    fun wotdDateCalculator_isRandomWithoutRepeatsAndDeterministicPerDate() {
+        val poolSize = 735
+        val start = LocalDate.of(2026, 12, 17)
 
-        val r1 = WotdDateCalculator.rankForDate(day1, poolSize)
-        val r1Again = WotdDateCalculator.rankForDate(day1, poolSize)
-        val r2 = WotdDateCalculator.rankForDate(day2, poolSize)
-        val rCycle = WotdDateCalculator.rankForDate(dayCycle, poolSize)
+        // Same date is always deterministic (consistent across Home, Archive, Widget, Notification)
+        val rToday = WotdDateCalculator.rankForDate(start, poolSize)
+        assertEquals(rToday, WotdDateCalculator.rankForDate(start, poolSize))
+        assertTrue(rToday in 0 until poolSize)
 
-        assertEquals(r1, r1Again)
-        assertTrue(r1 in 0 until poolSize)
-        assertEquals((r1 + 1) % poolSize, r2)
-        assertEquals(r1, rCycle)
+        // A full aligned cycle visits every single word in the pool exactly once (zero repeats)
+        val cycleStartEpoch = Math.floorDiv(start.toEpochDay(), poolSize.toLong()) * poolSize.toLong()
+        val cycleStart = LocalDate.ofEpochDay(cycleStartEpoch)
+        val cycleRanks = (0 until poolSize).map { offset ->
+            WotdDateCalculator.rankForDate(cycleStart.plusDays(offset.toLong()), poolSize)
+        }
+        assertEquals(poolSize, cycleRanks.toSet().size)
+
+        // Consecutive days are genuinely shuffled (not sequential/alphabetical)
+        val window30 = (0 until 30).map { offset ->
+            WotdDateCalculator.rankForDate(start.plusDays(offset.toLong()), poolSize)
+        }
+        val sequentialSteps = window30.zipWithNext().count { (a, b) -> b == (a + 1) % poolSize }
+        assertTrue("Expected non-sequential order, got $sequentialSteps sequential steps", sequentialSteps <= 1)
+
+        // Next cycle produces a fresh permutation
+        val nextCycleRanks = (0 until 30).map { offset ->
+            WotdDateCalculator.rankForDate(cycleStart.plusDays((poolSize + offset).toLong()), poolSize)
+        }
+        assertFalse(cycleRanks.take(30) == nextCycleRanks)
     }
 
     @Test

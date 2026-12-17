@@ -17,14 +17,48 @@ import java.time.LocalDate
 import java.util.zip.GZIPInputStream
 
 object WotdDateCalculator {
-    // Fixed epoch offset so today's word starts on an iconic curated entry
-    private const val EPOCH_OFFSET = 19700L
+    // Stable base seed ("WORDBENC") mixed with each cycle index so every 735-day cycle
+    // produces a fresh, completely shuffled permutation with zero alphabetical ordering
+    // and zero repeats within a cycle, while staying identical across Home, Archive,
+    // Widget, and Notifications for any given calendar date.
+    private const val BASE_SEED = 0x574F5244_42454E43L
+    private const val GOLDEN_GAMMA = -7046029254386353131L // 0x9E3779B97F4A7C15
+
+    private data class CachedPermutation(
+        val cycle: Long,
+        val poolSize: Int,
+        val order: IntArray,
+    )
+
+    @Volatile
+    private var cache: CachedPermutation? = null
 
     fun rankForDate(date: LocalDate, poolSize: Int): Int {
         if (poolSize <= 0) return 0
-        val shifted = date.toEpochDay() - EPOCH_OFFSET
-        val mod = (shifted % poolSize).toInt()
-        return if (mod < 0) mod + poolSize else mod
+        val epochDay = date.toEpochDay()
+        val sizeLong = poolSize.toLong()
+        val cycle = Math.floorDiv(epochDay, sizeLong)
+        val dayInCycle = Math.floorMod(epochDay, sizeLong).toInt()
+        val order = permutationForCycle(cycle, poolSize)
+        return order[dayInCycle]
+    }
+
+    private fun permutationForCycle(cycle: Long, poolSize: Int): IntArray {
+        val current = cache
+        if (current != null && current.cycle == cycle && current.poolSize == poolSize) {
+            return current.order
+        }
+        val order = IntArray(poolSize) { it }
+        val rng = kotlin.random.Random(BASE_SEED xor (cycle * GOLDEN_GAMMA))
+        // Fisher-Yates shuffle for a uniform random permutation of all ranks
+        for (i in poolSize - 1 downTo 1) {
+            val j = rng.nextInt(i + 1)
+            val tmp = order[i]
+            order[i] = order[j]
+            order[j] = tmp
+        }
+        cache = CachedPermutation(cycle, poolSize, order)
+        return order
     }
 }
 
@@ -414,17 +448,19 @@ class DictionaryDatabaseHelper(private val context: Context) {
             date to WotdDateCalculator.rankForDate(date, count)
         }
         val uniqueRanks = datesAndRanks.map { it.second }.distinct()
-        val placeholders = uniqueRanks.joinToString(",") { "?" }
-        val args = uniqueRanks.map { it.toString() }.toTypedArray()
-
         val byRank = mutableMapOf<Int, WordSummary>()
-        db.rawQuery(
-            "SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency, wotd_rank FROM words WHERE wotd_rank IN ($placeholders)",
-            args
-        ).use { c ->
-            while (c.moveToNext()) {
-                val rank = c.getInt(7)
-                byRank[rank] = c.toWordSummary()
+        // Chunk IN(...) clauses to stay safely below SQLite's 999-parameter limit on Android 8–10
+        for (chunk in uniqueRanks.chunked(500)) {
+            val placeholders = chunk.joinToString(",") { "?" }
+            val args = chunk.map { it.toString() }.toTypedArray()
+            db.rawQuery(
+                "SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency, wotd_rank FROM words WHERE wotd_rank IN ($placeholders)",
+                args
+            ).use { c ->
+                while (c.moveToNext()) {
+                    val rank = c.getInt(7)
+                    byRank[rank] = c.toWordSummary()
+                }
             }
         }
 
@@ -516,14 +552,17 @@ class DictionaryDatabaseHelper(private val context: Context) {
             if (words.isEmpty()) return@withContext emptyList()
             val db = ensureReady()
             val lowered = words.map { it.lowercase() }.distinct()
-            val placeholders = lowered.joinToString(",") { "?" }
             val list = mutableListOf<WordSummary>()
-            db.rawQuery(
-                "SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency FROM words WHERE word_lower IN ($placeholders)",
-                lowered.toTypedArray()
-            ).use { c ->
-                while (c.moveToNext()) {
-                    list.add(c.toWordSummary())
+            // Chunk IN(...) clauses to stay safely below SQLite's 999-parameter limit on Android 8–10
+            for (chunk in lowered.chunked(500)) {
+                val placeholders = chunk.joinToString(",") { "?" }
+                db.rawQuery(
+                    "SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency FROM words WHERE word_lower IN ($placeholders)",
+                    chunk.toTypedArray()
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        list.add(c.toWordSummary())
+                    }
                 }
             }
             list

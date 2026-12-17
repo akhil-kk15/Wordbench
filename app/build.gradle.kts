@@ -11,8 +11,8 @@ android {
     applicationId = "com.personal.dictionary"
     minSdk = 26
     targetSdk = 36
-    versionCode = 3
-    versionName = "1.1.1"
+    versionCode = 4
+    versionName = "1.1.2"
   }
 
   buildTypes {
@@ -46,6 +46,9 @@ android {
 
 kotlin {
   jvmToolchain(21)
+  compilerOptions {
+    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+  }
 }
 
 dependencies {

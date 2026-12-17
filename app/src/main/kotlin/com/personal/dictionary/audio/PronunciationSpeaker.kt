@@ -21,7 +21,7 @@ class PronunciationSpeaker(context: Context) : TextToSpeech.OnInitListener {
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
 
     init {
-        tts = TextToSpeech(context.applicationContext, this)
+        tts = runCatching { TextToSpeech(context.applicationContext, this) }.getOrNull()
     }
 
     override fun onInit(status: Int) {
@@ -57,30 +57,36 @@ class PronunciationSpeaker(context: Context) : TextToSpeech.OnInitListener {
     }
 
     private fun applyLocale(accent: TtsAccent) {
-        val locale = when (accent) {
-            TtsAccent.US -> Locale.US
-            TtsAccent.UK -> Locale.UK
-        }
-        val result = tts?.setLanguage(locale)
-        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-            tts?.setLanguage(Locale.ENGLISH)
+        runCatching {
+            val locale = when (accent) {
+                TtsAccent.US -> Locale.US
+                TtsAccent.UK -> Locale.UK
+            }
+            val result = tts?.setLanguage(locale)
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts?.setLanguage(Locale.ENGLISH)
+            }
         }
     }
 
     fun speak(word: String, slow: Boolean = false) {
         if (!isReady || word.isBlank()) return
-        tts?.setSpeechRate(if (slow) 0.65f else 0.95f)
-        tts?.speak(word, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+        runCatching {
+            tts?.setSpeechRate(if (slow) 0.65f else 0.95f)
+            tts?.speak(word, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+        }
     }
 
     fun stop() {
-        tts?.stop()
+        runCatching { tts?.stop() }
         _isSpeaking.value = false
     }
 
     fun shutdown() {
-        tts?.stop()
-        tts?.shutdown()
+        runCatching {
+            tts?.stop()
+            tts?.shutdown()
+        }
         tts = null
         isReady = false
         _isSpeaking.value = false
