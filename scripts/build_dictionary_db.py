@@ -19,11 +19,15 @@ import html
 import re
 import shutil
 import sqlite3
+import sys
 import tarfile
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from modern_lexicon import MODERN_LEXICON
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = PROJECT_ROOT / "scripts" / ".cache"
@@ -1088,6 +1092,75 @@ def build_database():
 
     print(f"After merging GCIDE 0.54: {len(word_entries):,} total unique headwords (+{gcide_added_words:,} new words)")
 
+    # 4. Merge curated modern English, psychology, cultural, literary, internet, gaming, tech & Reddit lexicon
+    modern_added_words = 0
+    modern_enriched_words = 0
+    modern_override_primary = {
+        "til", "sus", "steelman", "op", "oc", "ama", "dm", "pm", "irl", "afk", "brb",
+        "gg", "llm", "rag", "vpn", "api", "nft", "dps", "otp", "mic", "saas", "aita",
+        "eli5", "tl;dr", "tifu", "cmv", "dae", "imo", "imho", "ftfy", "ymmv", "ianal",
+        "icymi", "iirc", "afaik", "fwiw", "nsfw", "sfw", "nsfl", "smh", "tbh", "ngl",
+        "iykyk", "fomo", "jomo", "yolo", "npc", "darvo",
+    }
+    for entry in MODERN_LEXICON:
+        display_word = entry["word"]
+        w_lower = display_word.lower()
+        is_new = w_lower not in word_entries
+        existing_max_prio = max((d["priority"] for d in word_defs.get(w_lower, [])), default=0)
+
+        if is_new:
+            word_entries[w_lower] = {"word": display_word}
+            modern_added_words += 1
+        else:
+            modern_enriched_words += 1
+            if w_lower in modern_override_primary and display_word != w_lower:
+                word_entries[w_lower]["word"] = display_word
+
+        # Register pronunciation directly in pron_map if missing or overridden for modern acronyms/neologisms
+        ph = entry.get("phonetic")
+        ipa = entry.get("ipa")
+        if ph and (w_lower not in pron_map or is_new or w_lower in modern_override_primary):
+            pron_map[w_lower] = (ph, ipa)
+
+        # Determine priority: new words, GCIDE-only obscure stubs, and acronyms lead;
+        # established everyday OEWN words keep classic primary sense first + add modern sense right after.
+        base_prio = 250 if (is_new or existing_max_prio <= 15 or w_lower in modern_override_primary) else 95
+        for idx, sense in enumerate(entry["senses"]):
+            pos, defn, examples, syns, ants = sense
+            word_defs[w_lower].append({
+                "pos": pos,
+                "priority": base_prio - idx,
+                "order": -10 + idx if base_prio >= 200 else 1 + idx,
+                "definition": defn,
+                "examples": list(examples),
+                "synonyms": list(syns),
+                "antonyms": list(ants),
+            })
+            for s in syns:
+                word_rels[w_lower].add((s, "syn"))
+            for a in ants:
+                word_rels[w_lower].add((a, "ant"))
+
+        for rel in entry.get("related", []):
+            if rel.lower() != w_lower:
+                word_rels[w_lower].add((rel, "sim"))
+
+        # Give curated modern entries healthy search/description frequency weight
+        wn31_freq[w_lower] = max(wn31_freq.get(w_lower, 0), 35)
+
+        if entry.get("wotd"):
+            CURATED_WOTD_SEEDS.append(w_lower)
+
+        for alias in entry.get("aliases", []):
+            a_lower = alias.strip().lower()
+            if a_lower and a_lower != w_lower and a_lower not in word_entries:
+                inflections[a_lower] = w_lower
+
+    print(
+        f"After merging modern/internet/Reddit lexicon: {len(word_entries):,} total headwords "
+        f"(+{modern_added_words:,} new, {modern_enriched_words:,} enriched with modern senses)"
+    )
+
     # Sort definitions per word so most relevant / modern senses appear first
     pos_priority = {
         "article": 0, "pronoun": 0, "preposition": 0, "conjunction": 0, "auxiliary": 0, "interjection": 0,
@@ -1161,12 +1234,22 @@ def build_database():
             form_lower TEXT PRIMARY KEY,
             lemma_lower TEXT NOT NULL
         );
+
+        -- Contentless FTS4 (supported since SQLite 3.7.9 / Android 4.1+) with Porter stemmer:
+        -- stores only the compact inverted index (no duplicate definition text) and joins on
+        -- docid = words.id for blazing-fast multi-word Search by Description on Android 8–16.
+        CREATE VIRTUAL TABLE words_fts USING fts4(
+            content="",
+            body,
+            tokenize=porter
+        );
     """)
 
     sorted_words = sorted(word_entries.keys())
     word_rows = []
     def_rows = []
     rel_rows = []
+    fts_rows = []
     pron_hits = 0
     def_id = 1
 
@@ -1190,12 +1273,17 @@ def build_database():
 
         word_rows.append((wid, display_word, w_lower, ph, ipa, freq, wotd_rank, primary_pos, short_def))
 
+        fts_parts = [display_word]
         for s_idx, d in enumerate(defs[:12]):
             ex_str = "\n".join(d["examples"]) if d["examples"] else None
             syn_str = ", ".join(d["synonyms"]) if d["synonyms"] else None
             ant_str = ", ".join(d["antonyms"]) if d["antonyms"] else None
             def_rows.append((def_id, wid, d["pos"], s_idx, d["definition"], ex_str, syn_str, ant_str))
+            fts_parts.append(d["definition"])
+            if syn_str:
+                fts_parts.append(syn_str)
             def_id += 1
+        fts_rows.append((wid, " ".join(fts_parts)))
 
         by_type: dict[str, list[str]] = defaultdict(list)
         for rel_word, rtype in word_rels.get(w_lower, set()):
@@ -1230,15 +1318,21 @@ def build_database():
         "INSERT OR IGNORE INTO inflections (form_lower, lemma_lower) VALUES (?, ?)",
         infl_rows,
     )
+    print(f"Building FTS4 description search index for {len(fts_rows):,} entries...")
+    cur.executemany(
+        "INSERT INTO words_fts (docid, body) VALUES (?, ?)",
+        fts_rows,
+    )
+    cur.execute("INSERT INTO words_fts(words_fts) VALUES('optimize')")
     cur.executemany(
         "INSERT INTO metadata (key, value) VALUES (?, ?)",
         [
-            ("schema_version", "2"),
+            ("schema_version", "4"),
             ("word_count", str(len(word_rows))),
             ("definition_count", str(len(def_rows))),
             ("wotd_count", str(len(wotd_list))),
             ("inflection_count", str(len(infl_rows))),
-            ("source", "Open English WordNet 2024 + GNU GCIDE 0.54 + CMU Pronouncing Dictionary"),
+            ("source", "Open English WordNet 2024 + GNU GCIDE 0.54 + CMU Pronouncing Dictionary + Modern/Internet Lexicon"),
         ],
     )
 
@@ -1268,14 +1362,15 @@ def build_database():
     print(f"Compressed asset ready: {OUTPUT_GZ} ({gz_mb:.2f} MB)")
 
     conn = sqlite3.connect(str(OUTPUT_DB))
-    print("\nCoverage spot-check (modern, literary, function words):")
+    print("\nCoverage spot-check (modern, literary, internet, Reddit, function words):")
     for sample in [
-        "ephemeral", "serendipity", "smartphone", "podcast", "emoji", "cryptocurrency",
-        "the", "because", "although", "between", "whom", "should", "hello", "forsooth", "whilst",
+        "limerence", "sonder", "petrichor", "enshittification", "subreddit", "TL;DR", "ELI5", "AITA",
+        "doomscrolling", "parasocial", "tsundoku", "komorebi", "vibe coding", "slop",
+        "ephemeral", "serendipity", "the", "because", "although",
     ]:
         row = conn.execute(
             "SELECT word, phonetic, ipa, primary_pos, short_def FROM words WHERE word_lower = ?",
-            (sample,),
+            (sample.lower(),),
         ).fetchone()
         if row:
             print(f"  ✓ {row[0]} [{row[1]}] ({row[3]}): {row[4][:90]}")

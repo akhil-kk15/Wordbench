@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,6 +48,17 @@ import com.personal.dictionary.ui.components.PhoneticRespellingText
 import com.personal.dictionary.ui.theme.FlosimAccentGold
 import com.personal.dictionary.ui.theme.FlosimThesaurusBlue
 
+private val DESCRIPTION_EXAMPLES = listOf(
+    "obsessive romantic infatuation",
+    "smell of rain on dry soil",
+    "buying books without reading",
+    "platforms degrading in quality",
+    "too long didn't read",
+    "explain simply",
+    "fear of missing out",
+)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchScreen(
     lookupMode: LookupMode,
@@ -75,7 +88,7 @@ fun SearchScreen(
         FlosimSearchInputBar(
             query = query,
             placeholder = when {
-                searchByMeaning -> "describe a meaning (e.g. short-lived)"
+                searchByMeaning -> "describe a word (e.g. obsessive crush, smell of rain)"
                 lookupMode == LookupMode.THESAURUS -> "enter a word for synonyms"
                 else -> "enter a word to find"
             },
@@ -84,7 +97,7 @@ fun SearchScreen(
                 val first = results.firstOrNull()
                 if (first != null) {
                     onWordSelected(first.word)
-                } else if (query.isNotBlank()) {
+                } else if (query.isNotBlank() && !searchByMeaning) {
                     onWordSelected(query.trim())
                 }
             },
@@ -104,7 +117,7 @@ fun SearchScreen(
                 onClick = { onToggleSearchByMeaning(false) },
             )
             FlosimRectChip(
-                label = "Reverse / By Meaning",
+                label = "By Description",
                 selected = searchByMeaning,
                 onClick = { onToggleSearchByMeaning(true) },
             )
@@ -120,7 +133,42 @@ fun SearchScreen(
         }
 
         if (query.isBlank()) {
-            if (recentHistory.isEmpty()) {
+            if (searchByMeaning) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    item {
+                        Text(
+                            text = "SEARCH BY DESCRIPTION",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = FlosimThesaurusBlue,
+                        )
+                    }
+                    item {
+                        Text(
+                            text = "Describe a feeling, concept, slang term, or definition in your own words to find matching entries offline.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    item {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            DESCRIPTION_EXAMPLES.forEach { example ->
+                                FlosimRectChip(
+                                    label = example,
+                                    selected = false,
+                                    onClick = { onQueryChange(example) },
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (recentHistory.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -143,7 +191,7 @@ fun SearchScreen(
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
-                            text = "Search 210,000+ English words, pronunciations, and synonyms — or toggle Reverse Search to find words by meaning.",
+                            text = "Search 211,000+ English words, modern slang, Reddit terms, and synonyms — or switch to By Description to find words from their meaning.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -225,11 +273,18 @@ fun SearchScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = if (searchByMeaning) "Try a shorter keyword from the definition."
-                        else "Check the spelling or try Reverse / By Meaning search.",
+                        text = if (searchByMeaning) "Try 2–4 simpler keywords describing the meaning."
+                        else "Check the spelling or search by description instead.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (!searchByMeaning) {
+                        FlosimRectChip(
+                            label = "Search by Description instead",
+                            selected = true,
+                            onClick = { onToggleSearchByMeaning(true) },
+                        )
+                    }
                 }
             }
         } else {

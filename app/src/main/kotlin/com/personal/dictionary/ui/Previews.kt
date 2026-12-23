@@ -104,6 +104,7 @@ fun HomeScreenPreview() {
                 HomeScreen(
                     lookupMode = LookupMode.DICTIONARY,
                     searchQuery = "",
+                    searchByDescription = false,
                     searchResults = emptyList(),
                     isSearching = false,
                     wordCloudWords = sampleCloud,
@@ -111,8 +112,9 @@ fun HomeScreenPreview() {
                     wordOfTheDay = sampleWotd,
                     isWotdBookmarked = true,
                     pronunciationStyle = PronunciationStyle.PHONETIC_RESPELLING,
-                    stats = DictionaryStats(211168, 276540, 735),
+                    stats = DictionaryStats(211436, 276903, 788),
                     onSearchQueryChange = {},
+                    onToggleSearchByDescription = {},
                     onOpenWord = {},
                     onSpeakWord = {},
                     onToggleWotdBookmark = {},

@@ -1,5 +1,6 @@
 package com.personal.dictionary
 
+import com.personal.dictionary.data.DescriptionSearchParser
 import com.personal.dictionary.data.MorphologyResolver
 import com.personal.dictionary.data.PhoneticSyllableParser
 import com.personal.dictionary.data.QuizQuestionBuilder
@@ -229,5 +230,23 @@ class DictionaryLogicTest {
         assertTrue(algoUsages.isNotEmpty())
         assertFalse(algoUsages[0].isCorpusQuote)
         assertTrue(algoUsages[0].sentence.contains("an algorithm", ignoreCase = true))
+    }
+
+    @Test
+    fun descriptionSearchParser_extractsKeywordsSanitizesPunctuationAndBuildsQueries() {
+        val kw1 = DescriptionSearchParser.extractKeywords("The smell of rain on dry soil!")
+        assertEquals(listOf("smell", "rain", "dry", "soil"), kw1)
+        assertEquals("smell rain dry soil", DescriptionSearchParser.buildAndQuery(kw1))
+        assertEquals("smell rain dry soil*", DescriptionSearchParser.buildPrefixAndQuery(kw1))
+        assertTrue(DescriptionSearchParser.buildPairwiseOrQuery(kw1).contains("rain dry"))
+
+        // Punctuation & contractions like "too long; didn't read" produce safe FTS4 tokens
+        val kw2 = DescriptionSearchParser.extractKeywords("too long; didn't read")
+        assertTrue(kw2.containsAll(listOf("too", "long", "read")))
+        assertFalse(DescriptionSearchParser.buildAndQuery(kw2).contains(";"))
+
+        // Stopword-only queries fall back to raw tokens rather than returning empty
+        val kw3 = DescriptionSearchParser.extractKeywords("to be or not")
+        assertTrue(kw3.isNotEmpty())
     }
 }

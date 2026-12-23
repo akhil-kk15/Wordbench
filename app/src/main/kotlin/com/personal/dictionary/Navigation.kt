@@ -282,6 +282,7 @@ fun DictionaryAppRoot(
                             HomeScreen(
                                 lookupMode = uiState.lookupMode,
                                 searchQuery = uiState.searchQuery,
+                                searchByDescription = uiState.searchByMeaning,
                                 searchResults = uiState.searchResults,
                                 isSearching = uiState.isSearching,
                                 wordCloudWords = uiState.wordCloudWords,
@@ -291,6 +292,7 @@ fun DictionaryAppRoot(
                                 pronunciationStyle = preferences.pronunciationStyle,
                                 stats = uiState.stats,
                                 onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
+                                onToggleSearchByDescription = { viewModel.onToggleSearchByMeaning(it) },
                                 onOpenWord = { openWord(it) },
                                 onSpeakWord = { viewModel.speakWord(it) },
                                 onToggleWotdBookmark = { viewModel.toggleBookmark(it) },

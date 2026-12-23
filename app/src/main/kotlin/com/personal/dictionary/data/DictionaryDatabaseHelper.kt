@@ -129,6 +129,83 @@ object MorphologyResolver {
     }
 }
 
+object DescriptionSearchParser {
+    private val STOP_WORDS = setOf(
+        "a", "an", "the", "of", "to", "for", "in", "on", "at", "by", "with", "from",
+        "that", "which", "who", "whom", "whose", "when", "where", "what", "how",
+        "is", "are", "was", "were", "be", "been", "being", "or", "and", "not",
+        "into", "about", "as", "it", "its", "their", "your", "my", "his", "her",
+        "this", "these", "those", "very", "really", "just", "something", "someone",
+        "somebody", "person", "people", "thing", "word", "term", "means", "meaning",
+        "called", "describes", "describing", "used", "having", "making", "feeling",
+        "state", "act", "like", "kind", "type", "way", "getting", "become", "becoming",
+    )
+
+    private val TOKEN_REGEX = Regex("[a-z0-9]+")
+
+    /**
+     * Extracts clean alphanumeric lowercase keywords from a user's natural-language
+     * description, stripping stop words unless doing so would leave no keywords.
+     */
+    fun extractKeywords(rawQuery: String): List<String> {
+        val rawTokens = TOKEN_REGEX.findAll(rawQuery.lowercase())
+            .map { it.value }
+            .filter { it.length >= 2 }
+            .distinct()
+            .toList()
+        if (rawTokens.isEmpty()) return emptyList()
+        val meaningful = rawTokens.filterNot { it in STOP_WORDS }
+        return if (meaningful.isNotEmpty()) meaningful.take(8) else rawTokens.take(6)
+    }
+
+    /** Exact Porter-stemmed AND query (all keywords must match via Porter stemming). */
+    fun buildAndQuery(keywords: List<String>): String =
+        keywords.joinToString(" ")
+
+    /** Prefix-assisted AND query for the last token while the user is mid-typing. */
+    fun buildPrefixAndQuery(keywords: List<String>): String {
+        if (keywords.isEmpty()) return ""
+        return keywords.mapIndexed { idx, tok ->
+            if (idx == keywords.lastIndex && tok.length >= 3) "$tok*" else tok
+        }.joinToString(" ")
+    }
+
+    /**
+     * Pairwise AND query for 3+ keywords: e.g. (k0 k1) OR (k0 k2) OR (k1 k2).
+     * Surfaces entries matching any 2+ key concepts even when one user word differs
+     * from the exact phrasing in the dictionary definition (e.g. "smell" vs "scent").
+     */
+    fun buildPairwiseOrQuery(keywords: List<String>): String {
+        if (keywords.size < 2) return keywords.firstOrNull().orEmpty()
+        val capped = keywords.take(6)
+        val pairs = mutableListOf<String>()
+        for (i in capped.indices) {
+            for (j in i + 1 until capped.size) {
+                pairs.add("${capped[i]} ${capped[j]}")
+            }
+        }
+        return pairs.joinToString(" OR ")
+    }
+
+    /** Broad OR query matching any keyword. */
+    fun buildOrQuery(keywords: List<String>): String =
+        keywords.take(6).joinToString(" OR ")
+
+    /** Lightweight stem prefix used for Kotlin-side relevance scoring & snippet matching. */
+    fun stemKey(token: String): String {
+        if (token.length <= 4) return token
+        return when {
+            token.endsWith("ing") && token.length > 5 -> token.dropLast(3)
+            token.endsWith("ies") && token.length > 4 -> token.dropLast(3) + "y"
+            token.endsWith("ied") && token.length > 4 -> token.dropLast(3) + "y"
+            token.endsWith("ed") && token.length > 4 -> token.dropLast(2)
+            token.endsWith("es") && token.length > 4 -> token.dropLast(2)
+            token.endsWith("s") && !token.endsWith("ss") && token.length > 4 -> token.dropLast(1)
+            else -> token
+        }
+    }
+}
+
 class DictionaryDatabaseHelper(private val context: Context) {
 
     companion object {
@@ -136,7 +213,7 @@ class DictionaryDatabaseHelper(private val context: Context) {
         private const val DB_NAME = "dictionary.db"
         private const val PREFS_NAME = "dictionary_db_meta"
         private const val KEY_INSTALLED_VERSION = "installed_db_version"
-        private const val CURRENT_DB_VERSION = 3
+        private const val CURRENT_DB_VERSION = 4
     }
 
     private val initMutex = Mutex()
@@ -305,25 +382,144 @@ class DictionaryDatabaseHelper(private val context: Context) {
             results.values.toList()
         }
 
-    suspend fun searchByMeaning(rawQuery: String, limit: Int = 25): List<WordSummary> =
+    suspend fun searchByMeaning(rawQuery: String, limit: Int = 30): List<WordSummary> =
         withContext(Dispatchers.IO) {
             val q = rawQuery.trim().lowercase()
-            if (q.length < 3) return@withContext emptyList()
+            if (q.length < 2) return@withContext emptyList()
             val db = ensureReady()
-            val list = mutableListOf<WordSummary>()
-            val sql = """
-                SELECT id, word, phonetic, ipa, primary_pos, short_def, frequency
-                FROM words
-                WHERE short_def LIKE ?
-                ORDER BY frequency DESC, LENGTH(word_lower) ASC
-                LIMIT ?
-            """.trimIndent()
-            db.rawQuery(sql, arrayOf("%$q%", limit.toString())).use { c ->
-                while (c.moveToNext()) {
-                    list.add(c.toWordSummary())
+
+            val keywords = DescriptionSearchParser.extractKeywords(q)
+            if (keywords.isEmpty()) return@withContext emptyList()
+
+            val candidateMap = LinkedHashMap<Long, WordSummary>()
+
+            fun collectFts(ftsMatch: String, maxRows: Int) {
+                if (ftsMatch.isBlank() || candidateMap.size >= 160) return
+                val sql = """
+                    SELECT w.id, w.word, w.phonetic, w.ipa, w.primary_pos, w.short_def, w.frequency
+                    FROM words_fts f
+                    JOIN words w ON w.id = f.docid
+                    WHERE words_fts MATCH ?
+                    ORDER BY w.frequency DESC, LENGTH(w.word_lower) ASC
+                    LIMIT ?
+                """.trimIndent()
+                runCatching {
+                    db.rawQuery(sql, arrayOf(ftsMatch, maxRows.toString())).use { c ->
+                        while (c.moveToNext()) {
+                            val summary = c.toWordSummary()
+                            candidateMap.putIfAbsent(summary.id, summary)
+                        }
+                    }
                 }
             }
-            list
+
+            // Tier 1: All keywords match via Porter stemming (e.g. "platforms degrading quality" -> enshittification)
+            collectFts(DescriptionSearchParser.buildAndQuery(keywords), maxRows = 70)
+
+            // Tier 2: Prefix-assisted AND on the last word while typing (e.g. "obsessive roman")
+            if (candidateMap.size < limit && keywords.last().length >= 3) {
+                collectFts(DescriptionSearchParser.buildPrefixAndQuery(keywords), maxRows = 50)
+            }
+
+            // Tier 3: Pairwise keyword AND subsets for 3+ word natural descriptions
+            // (e.g. "smell of rain on dry soil" matches "rain" + "dry" + "soil" in petrichor)
+            if (candidateMap.size < limit && keywords.size >= 3) {
+                collectFts(DescriptionSearchParser.buildPairwiseOrQuery(keywords), maxRows = 100)
+            }
+
+            // Tier 4: Broad OR fallback if still sparse
+            if (candidateMap.size < limit && keywords.size >= 2) {
+                collectFts(DescriptionSearchParser.buildOrQuery(keywords), maxRows = 80)
+            }
+
+            // Tier 5: Exact substring fallback on definitions if FTS yielded nothing
+            if (candidateMap.isEmpty() && q.length >= 3) {
+                val likeSql = """
+                    SELECT DISTINCT w.id, w.word, w.phonetic, w.ipa, w.primary_pos, w.short_def, w.frequency
+                    FROM definitions d
+                    JOIN words w ON w.id = d.word_id
+                    WHERE d.definition LIKE ?
+                    ORDER BY w.frequency DESC, LENGTH(w.word_lower) ASC
+                    LIMIT ?
+                """.trimIndent()
+                db.rawQuery(likeSql, arrayOf("%$q%", limit.toString())).use { c ->
+                    while (c.moveToNext()) {
+                        val summary = c.toWordSummary()
+                        candidateMap.putIfAbsent(summary.id, summary)
+                    }
+                }
+            }
+
+            if (candidateMap.isEmpty()) return@withContext emptyList()
+
+            // Fetch all sense definitions for candidates so we can:
+            //  (a) rank by how many distinct user keywords match across ALL senses, and
+            //  (b) display the exact matching sense snippet in the result row!
+            val candidateIds = candidateMap.keys.toList()
+            val defsByWordId = HashMap<Long, MutableList<String>>(candidateIds.size)
+            for (chunk in candidateIds.chunked(500)) {
+                val placeholders = chunk.joinToString(",") { "?" }
+                val args = chunk.map { it.toString() }.toTypedArray()
+                db.rawQuery(
+                    "SELECT word_id, definition FROM definitions WHERE word_id IN ($placeholders) ORDER BY sense_order ASC",
+                    args
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        defsByWordId.getOrPut(c.getLong(0)) { mutableListOf() }.add(c.getString(1))
+                    }
+                }
+            }
+
+            val stemKeys = keywords.map { DescriptionSearchParser.stemKey(it) }.distinct()
+            val scored = candidateMap.values.map { summary ->
+                val allDefs = defsByWordId[summary.id] ?: listOf(summary.shortDef)
+                var bestDef = summary.shortDef
+                var bestDefHits = -1
+                val combinedMatchedStems = HashSet<String>(stemKeys.size)
+                var exactPhraseMatch = false
+                val wordLower = summary.word.lowercase()
+
+                for (def in allDefs) {
+                    val defLower = def.lowercase()
+                    var defHits = 0
+                    for (sk in stemKeys) {
+                        if (defLower.contains(sk)) {
+                            defHits++
+                            combinedMatchedStems.add(sk)
+                        }
+                    }
+                    val hasPhrase = q.length >= 4 && defLower.contains(q)
+                    if (hasPhrase) exactPhraseMatch = true
+                    val defScore = defHits * 10 + if (hasPhrase) 50 else 0
+                    if (defScore > bestDefHits) {
+                        bestDefHits = defScore
+                        bestDef = def
+                    }
+                }
+
+                // Also count keyword hits in the headword itself
+                for (sk in stemKeys) {
+                    if (wordLower.contains(sk)) combinedMatchedStems.add(sk)
+                }
+
+                val singleSenseBestHits = bestDefHits.coerceAtLeast(0) / 10
+                val allMatchedBonus = if (combinedMatchedStems.size == stemKeys.size) 60 else 0
+                val phraseBonus = if (exactPhraseMatch) 90 else 0
+                val freqBonus = kotlin.math.ln((summary.frequency.coerceAtLeast(0) + 1).toDouble()) * 3.0
+                val totalScore = (combinedMatchedStems.size * 35.0) +
+                    (singleSenseBestHits * 18.0) +
+                    allMatchedBonus +
+                    phraseBonus +
+                    freqBonus
+
+                val trimmedBest = if (bestDef.length > 180) bestDef.take(177).trimEnd() + "..." else bestDef
+                summary.copy(shortDef = trimmedBest) to totalScore
+            }
+
+            scored
+                .sortedByDescending { it.second }
+                .take(limit)
+                .map { it.first }
         }
 
     suspend fun getWordDetail(word: String, isBookmarked: Boolean = false): WordDetail? =

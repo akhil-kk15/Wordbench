@@ -1,0 +1,5391 @@
+"""
+Curated modern English, psychological, cultural, literary, internet, gaming,
+tech/AI, and Reddit lexicon merged into Wordbench's offline SQLite database.
+
+Each entry has:
+  word: display headword (e.g. "limerence", "TL;DR", "ELI5")
+  phonetic: Dictionary.com-style phonetic respelling with ALL-CAPS primary stress
+  ipa: International Phonetic Alphabet transcription
+  senses: list of tuples (pos, definition, examples, synonyms, antonyms)
+  related: optional list of related words
+  wotd: True to include in the curated Word of the Day pool
+  aliases: optional list of alternate spellings/forms mapped via inflections table
+"""
+
+MODERN_LEXICON = [
+    # =========================================================================
+    # PSYCHOLOGY, EMOTIONS & RELATIONSHIPS
+    # =========================================================================
+    {
+        "word": "limerence",
+        "phonetic": "LIM-er-uhns",
+        "ipa": "/ˈlɪm.ər.əns/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "An involuntary state of intense, obsessive romantic infatuation with another person, characterized by intrusive thoughts, idealization, and an acute longing for emotional reciprocation.",
+                [
+                    "What she initially mistook for deep love turned out to be limerence fueled by uncertainty.",
+                    "Psychologist Dorothy Tennov coined the term limerence in 1979 to distinguish obsessive infatuation from lasting attachment.",
+                ],
+                ["infatuation", "obsession", "crush", "enamorment", "fixation"],
+                ["indifference", "detachment", "apathy"],
+            ),
+        ],
+        "related": ["limerent", "infatuation", "parasocial", "situationship"],
+    },
+    {
+        "word": "limerent",
+        "phonetic": "LIM-er-uhnt",
+        "ipa": "/ˈlɪm.ər.ənt/",
+        "senses": [
+            (
+                "adjective",
+                "Experiencing or characterized by limerence; consumed by an intense, obsessive longing for romantic reciprocation.",
+                ["During a limerent episode, even a brief delayed text can cause disproportionate anxiety."],
+                ["infatuated", "besotted", "smitten", "obsessed"],
+                ["detached", "unattached"],
+            ),
+        ],
+        "related": ["limerence"],
+    },
+    {
+        "word": "sonder",
+        "phonetic": "SON-der",
+        "ipa": "/ˈsɒn.dər/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The profound realization that every random passerby is living a life as vivid, complex, and emotionally rich as one's own.",
+                [
+                    "Watching the lighted windows of apartment buildings from the train filled him with a sudden wave of sonder.",
+                ],
+                ["empathy", "perspective", "awareness"],
+                ["solipsism", "egocentrism"],
+            ),
+        ],
+        "related": ["empathy", "vellichor", "kenopsia", "solipsism"],
+    },
+    {
+        "word": "alexithymia",
+        "phonetic": "uh-lek-suh-THY-mee-uh",
+        "ipa": "/əˌlɛk.sɪˈθaɪ.mi.ə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A personality trait or clinical difficulty characterized by trouble identifying, understanding, and verbally describing one's own emotions.",
+                ["Alexithymia can make it hard for someone to tell whether they feel anxious, angry, or simply exhausted."],
+                ["emotional blindness", "inexpressiveness"],
+                ["emotional intelligence", "expressiveness"],
+            ),
+        ],
+        "related": ["anhedonia", "empathy", "introspection"],
+    },
+    {
+        "word": "anhedonia",
+        "phonetic": "an-hee-DOH-nee-uh",
+        "ipa": "/ˌæn.hɪˈdoʊ.ni.ə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A diminished or lost ability to experience pleasure, joy, or interest in activities that were previously enjoyable.",
+                ["Persistent anhedonia is a common symptom of clinical depression and chronic burnout."],
+                ["apathy", "numbness", "listlessness"],
+                ["euphoria", "hedonism", "joy"],
+            ),
+        ],
+        "related": ["burnout", "alexithymia", "ennui"],
+    },
+    {
+        "word": "derealization",
+        "phonetic": "dee-ree-uh-luh-ZAY-shuhn",
+        "ipa": "/ˌdiː.riː.ə.laɪˈzeɪ.ʃən/",
+        "senses": [
+            (
+                "noun",
+                "A dissociative state in which the external world feels unreal, dreamlike, foggy, or artificially staged, despite knowing rationally that it is real.",
+                ["Severe sleep deprivation triggered brief episodes of derealization where familiar streets looked like a movie set."],
+                ["dissociation", "detachment", "unreality"],
+                ["grounding", "presence"],
+            ),
+        ],
+        "related": ["depersonalization", "dissociation"],
+    },
+    {
+        "word": "apophenia",
+        "phonetic": "ap-uh-FEE-nee-uh",
+        "ipa": "/ˌæp.əˈfiː.ni.ə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The human tendency to perceive meaningful patterns, connections, or hidden intent in random, unrelated data.",
+                ["Conspiracy theories frequently thrive on apophenia, linking coincidental dates into elaborate plots."],
+                ["patternicity", "overinterpretation"],
+                ["skepticism", "empiricism"],
+            ),
+        ],
+        "related": ["pareidolia", "confirmation bias"],
+    },
+    {
+        "word": "pareidolia",
+        "phonetic": "par-eye-DOH-lee-uh",
+        "ipa": "/ˌpær.ɪˈdoʊ.li.ə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A specific type of apophenia in which the brain perceives familiar shapes—especially human faces or animals—in random visual or auditory stimuli like clouds, electrical outlets, or static.",
+                ["Seeing a smiling face on the front bumper of a car is an everyday example of pareidolia."],
+                ["apophenia", "optical illusion"],
+                [],
+            ),
+        ],
+        "related": ["apophenia", "illusion"],
+    },
+    {
+        "word": "parasocial",
+        "phonetic": "par-uh-SOH-shuhl",
+        "ipa": "/ˌpær.əˈsoʊ.ʃəl/",
+        "wotd": True,
+        "senses": [
+            (
+                "adjective",
+                "Relating to a one-sided psychological bond that a viewer, listener, or follower forms with a public figure, streamer, podcaster, or fictional character who does not know they exist.",
+                [
+                    "Daily livestreams can quickly foster intense parasocial attachments among regular viewers.",
+                ],
+                ["one-sided", "unreciprocated"],
+                ["reciprocal", "mutual"],
+            ),
+        ],
+        "related": ["influencer", "stan", "limerence", "livestream"],
+    },
+    {
+        "word": "gaslighting",
+        "phonetic": "GAS-ly-ting",
+        "ipa": "/ˈɡæs.laɪ.tɪŋ/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A form of psychological manipulation in which someone systematically causes another person to doubt their own memory, perception, judgment, or sanity.",
+                ["Denying promises that were made in writing is a classic tactic of workplace gaslighting."],
+                ["manipulation", "mind games", "deception"],
+                ["candor", "validation", "honesty"],
+            ),
+        ],
+        "related": ["gaslight", "DARVO", "stonewalling", "love bombing"],
+    },
+    {
+        "word": "gaslight",
+        "phonetic": "GAS-lyt",
+        "ipa": "/ˈɡæs.laɪt/",
+        "senses": [
+            (
+                "verb",
+                "To psychologically manipulate someone over time into questioning their own memory, perception of reality, or judgment.",
+                ["He tried to gaslight the team into believing the deadline had never been agreed upon."],
+                ["manipulate", "mislead", "deceive"],
+                ["validate", "reassure"],
+            ),
+        ],
+        "related": ["gaslighting", "DARVO"],
+    },
+    {
+        "word": "love bombing",
+        "phonetic": "LUHV BOM-ing",
+        "ipa": "/ˈlʌv ˌbɒm.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The manipulative practice of overwhelming someone early in a relationship with excessive praise, affection, and grand gestures to rapidly gain trust and emotional dependency.",
+                ["Recognizing love bombing early helped her set healthy boundaries before things moved too fast."],
+                ["flattery", "manipulation", "overwhelming affection"],
+                ["aloofness", "indifference"],
+            ),
+        ],
+        "related": ["gaslighting", "breadcrumbing", "red flag", "hoovering"],
+    },
+    {
+        "word": "breadcrumbing",
+        "phonetic": "BRED-kruhm-ing",
+        "ipa": "/ˈbrɛd.krʌm.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The act of sending sporadic, flirtatious, or noncommittal messages to keep someone romantically interested without intending to commit.",
+                ["After months of breadcrumbing and canceled plans, she finally stopped replying."],
+                ["stringing along", "leading on"],
+                ["commitment", "candor"],
+            ),
+        ],
+        "related": ["ghosting", "orbiting", "situationship", "benching"],
+    },
+    {
+        "word": "ghosting",
+        "phonetic": "GOH-sting",
+        "ipa": "/ˈɡoʊs.tɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The abrupt cessation of all communication with someone—such as a romantic partner, friend, or job applicant—without explanation or warning.",
+                ["Ghosting after three great interviews has become a frustratingly common hiring complaint."],
+                ["vanishing", "stonewalling", "disappearing"],
+                ["closure", "communication"],
+            ),
+        ],
+        "related": ["ghost", "breadcrumbing", "orbiting", "situationship"],
+    },
+    {
+        "word": "ghost",
+        "phonetic": "GOHST",
+        "ipa": "/ɡoʊst/",
+        "senses": [
+            (
+                "verb",
+                "(slang) To abruptly cut off all contact and stop responding to someone's messages or calls without explanation.",
+                ["They texted nonstop for two weeks before he suddenly ghosted her."],
+                ["ignore", "vanish", "cut off"],
+                ["reply", "communicate"],
+            ),
+        ],
+        "related": ["ghosting", "breadcrumbing", "orbiting"],
+    },
+    {
+        "word": "orbiting",
+        "phonetic": "AWR-bit-ing",
+        "ipa": "/ˈɔːr.bɪt.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Continuing to interact passively with someone's social media—such as viewing their stories or liking posts—after having ghosted or cut off direct communication with them.",
+                ["He stopped returning her texts months ago, yet kept orbiting by watching every single story she posted."],
+                ["lurking", "hovering"],
+                ["blocking", "unfollowing"],
+            ),
+        ],
+        "related": ["ghosting", "breadcrumbing", "lurker"],
+    },
+    {
+        "word": "situationship",
+        "phonetic": "sich-oo-AY-shuhn-ship",
+        "ipa": "/ˌsɪtʃ.uˈeɪ.ʃən.ʃɪp/",
+        "senses": [
+            (
+                "noun",
+                "An undefined, ambiguous romantic or intimate relationship that exists somewhere between casual dating and committed partnership.",
+                ["They spent nearly a year in a situationship before finally having an honest talk about exclusivity."],
+                ["fling", "entanglement", "undefined relationship"],
+                ["commitment", "marriage"],
+            ),
+        ],
+        "related": ["limerence", "breadcrumbing", "ghosting", "soft launch"],
+    },
+    {
+        "word": "trauma dumping",
+        "phonetic": "TRAW-muh DUHM-ping",
+        "ipa": "/ˈtrɔː.mə ˌdʌm.pɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The act of unloading intense, deeply personal distressing experiences onto another person unexpectedly without checking whether they have the emotional capacity or consent to receive it.",
+                ["Sharing struggles with close friends is healthy, whereas trauma dumping on a brand-new coworker can feel overwhelming."],
+                ["oversharing", "emotional unloading"],
+                ["venting", "restraint"],
+            ),
+        ],
+        "related": ["emotional labor", "boundary", "infodump"],
+    },
+    {
+        "word": "emotional labor",
+        "phonetic": "ih-MOH-shuh-nuhl LAY-ber",
+        "ipa": "/ɪˈmoʊ.ʃə.nəl ˈleɪ.bər/",
+        "senses": [
+            (
+                "noun",
+                "The invisible effort required to regulate one's own emotions, maintain outward warmth, or manage the feelings and social logistics of others at work or home.",
+                ["Customer service roles demand constant emotional labor, even when dealing with impatient callers."],
+                ["invisible work", "caregiving"],
+                [],
+            ),
+        ],
+        "related": ["burnout", "weaponized incompetence", "trauma dumping"],
+    },
+    {
+        "word": "weaponized incompetence",
+        "phonetic": "WEP-uh-nyzd in-KOM-pi-tuhns",
+        "ipa": "/ˈwɛp.ə.naɪzd ɪnˈkɒm.pɪ.təns/",
+        "senses": [
+            (
+                "noun",
+                "The tactic of pretending to be bad at simple everyday tasks—or doing them deliberately poorly—so that someone else gets frustrated and takes over the responsibility.",
+                ["Feigning confusion over how to load a dishwasher is a textbook example of weaponized incompetence."],
+                ["feigned helplessness", "strategic incompetence"],
+                ["accountability", "competence", "initiative"],
+            ),
+        ],
+        "related": ["emotional labor", "gaslighting", "red flag"],
+    },
+    {
+        "word": "gray rocking",
+        "phonetic": "GRAY ROK-ing",
+        "ipa": "/ˈɡreɪ ˌrɒk.ɪŋ/",
+        "aliases": ["grey rocking", "gray rock"],
+        "senses": [
+            (
+                "noun",
+                "A boundary-setting technique for dealing with manipulative or provocative people by becoming deliberately dull, unresponsive, and emotionally neutral—like an uninteresting gray rock.",
+                ["Using gray rocking during tense calls stopped the arguments from escalating."],
+                ["detachment", "non-engagement"],
+                ["escalation", "retaliation"],
+            ),
+        ],
+        "related": ["gaslighting", "DARVO", "stonewalling"],
+    },
+    {
+        "word": "DARVO",
+        "phonetic": "DAHR-voh",
+        "ipa": "/ˈdɑːr.voʊ/",
+        "senses": [
+            (
+                "noun",
+                "An acronym for 'Deny, Attack, and Reverse Victim and Offender'—a manipulative defense strategy in which someone confronted with wrongdoing denies it, attacks the accuser, and claims to be the real victim.",
+                ["Recognizing the DARVO pattern helped her stay calm when he tried to turn the conversation around on her."],
+                ["deflection", "blame-shifting", "gaslighting"],
+                ["accountability", "apology"],
+            ),
+        ],
+        "related": ["gaslighting", "whataboutism", "gray rocking"],
+    },
+    {
+        "word": "infodump",
+        "phonetic": "IN-foh-duhmp",
+        "ipa": "/ˈɪn.foʊ.dʌmp/",
+        "aliases": ["info dump", "infodumping"],
+        "senses": [
+            (
+                "verb",
+                "To enthusiastically share a large, detailed volume of information about a topic of intense personal interest all at once.",
+                ["He apologetically laughed after infodumping for twenty minutes about vintage mechanical watches."],
+                ["ramblings", "overshare", "expound"],
+                ["summarize", "abbreviate"],
+            ),
+            (
+                "noun",
+                "A dense burst of background information or exposition, either in enthusiastic conversation or in fiction writing.",
+                ["The novel's opening chapter felt like a worldbuilding infodump rather than a story."],
+                ["exposition", "data dump", "monologue"],
+                ["summary", "TL;DR"],
+            ),
+        ],
+        "related": ["hyperfixation", "neurodivergent", "deep dive"],
+    },
+    {
+        "word": "hyperfixation",
+        "phonetic": "hy-per-fik-SAY-shuhn",
+        "ipa": "/ˌhaɪ.pər.fɪkˈseɪ.ʃən/",
+        "senses": [
+            (
+                "noun",
+                "An intense, absorbing state of concentration on a single hobby, topic, or activity—often to the point of losing track of time and everyday needs.",
+                ["Her latest hyperfixation on sourdough baking meant the kitchen counter was covered in starter jars."],
+                ["obsession", "absorption", "fixation", "hyperfocus"],
+                ["distraction", "indifference"],
+            ),
+        ],
+        "related": ["infodump", "neurodivergent", "rabbit hole"],
+    },
+    {
+        "word": "neurodivergent",
+        "phonetic": "noor-oh-dih-VUR-juhnt",
+        "ipa": "/ˌnjʊə.roʊ.daɪˈvɜːr.dʒənt/",
+        "senses": [
+            (
+                "adjective",
+                "Having neurological traits, cognitive patterns, or brain functioning—such as ADHD, autism, or dyslexia—that differ from what is considered statistically typical.",
+                ["Flexible lighting and quiet workspaces can make offices far more welcoming for neurodivergent employees."],
+                ["neurodiverse"],
+                ["neurotypical"],
+            ),
+        ],
+        "related": ["neurotypical", "hyperfixation", "body doubling", "masking", "executive dysfunction"],
+    },
+    {
+        "word": "neurotypical",
+        "phonetic": "noor-oh-TIP-ih-kuhl",
+        "ipa": "/ˌnjʊə.roʊˈtɪp.ɪ.kəl/",
+        "senses": [
+            (
+                "adjective",
+                "Displaying neurological development and cognitive functioning that conforms to societal norms; not neurodivergent.",
+                ["The guide explained sensory overload in terms that neurotypical colleagues could easily relate to."],
+                ["conventional"],
+                ["neurodivergent"],
+            ),
+        ],
+        "related": ["neurodivergent", "masking"],
+    },
+    {
+        "word": "body doubling",
+        "phonetic": "BOD-ee DUHB-ling",
+        "ipa": "/ˈbɒd.i ˌdʌb.lɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "A productivity strategy—popular among people with ADHD—of working quietly alongside another person (in person or on video call) to boost focus and accountability.",
+                ["Having a friend sit on a silent video call for body doubling helped her finish her taxes in one afternoon."],
+                ["co-working", "accountability partnering"],
+                [],
+            ),
+        ],
+        "related": ["neurodivergent", "executive dysfunction", "hyperfixation"],
+    },
+    {
+        "word": "executive dysfunction",
+        "phonetic": "ig-ZEK-yuh-tiv dis-FUHNGK-shuhn",
+        "ipa": "/ɪɡˈzɛk.jʊ.tɪv dɪsˈfʌŋk.ʃən/",
+        "senses": [
+            (
+                "noun",
+                "Difficulty with the brain's self-management skills—such as starting tasks, planning, prioritizing, regulating emotions, and switching focus—even when a person genuinely wants to act.",
+                ["Executive dysfunction made answering a two-sentence email feel as daunting as climbing a mountain."],
+                ["task paralysis", "procrastination"],
+                ["organization", "focus"],
+            ),
+        ],
+        "related": ["neurodivergent", "body doubling", "burnout", "decision fatigue"],
+    },
+    {
+        "word": "masking",
+        "phonetic": "MAS-king",
+        "ipa": "/ˈmæs.kɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(psychology) The conscious or unconscious effort to suppress natural traits, feelings, or neurodivergent behaviors in order to blend in socially.",
+                ["Hours of masking in loud networking events left him completely drained by evening."],
+                ["camouflaging", "conforming", "code-switching"],
+                ["authenticity", "unmasking"],
+            ),
+        ],
+        "related": ["neurodivergent", "burnout", "impostor syndrome"],
+    },
+    {
+        "word": "impostor syndrome",
+        "phonetic": "im-POS-ter SIN-drohm",
+        "ipa": "/ɪmˈpɒs.tər ˌsɪn.droʊm/",
+        "aliases": ["imposter syndrome"],
+        "senses": [
+            (
+                "noun",
+                "A persistent internal belief that one's achievements are undeserved or due to luck, accompanied by fear of being exposed as a fraud despite clear evidence of competence.",
+                ["Even after winning the fellowship, she wrestled with impostor syndrome during her first week."],
+                ["self-doubt", "insecurity"],
+                ["confidence", "Dunning-Kruger effect"],
+            ),
+        ],
+        "related": ["burnout", "Dunning-Kruger effect", "masking"],
+    },
+    {
+        "word": "decision fatigue",
+        "phonetic": "dih-SIZH-uhn fuh-TEEG",
+        "ipa": "/dɪˈsɪʒ.ən fəˈtiːɡ/",
+        "senses": [
+            (
+                "noun",
+                "The deteriorating quality of choices and growing mental exhaustion that occur after making a long sequence of decisions.",
+                ["To avoid decision fatigue on busy mornings, he plans his meals and outfits the night before."],
+                ["mental exhaustion", "choice overload"],
+                ["clarity", "decisiveness"],
+            ),
+        ],
+        "related": ["burnout", "executive dysfunction"],
+    },
+    {
+        "word": "doomscrolling",
+        "phonetic": "DOOM-skroh-ling",
+        "ipa": "/ˈduːm.skroʊ.lɪŋ/",
+        "wotd": True,
+        "aliases": ["doomscroll", "doomsurfing"],
+        "senses": [
+            (
+                "noun",
+                "The compulsive habit of continuously scrolling through distressing, negative, or anxiety-inducing news and social media feeds, especially late at night.",
+                ["Leaving his phone charging in another room finally broke his midnight doomscrolling habit."],
+                ["compulsive scrolling", "doomsurfing"],
+                ["digital detox", "mindfulness"],
+            ),
+        ],
+        "related": ["brainrot", "chronically online", "revenge bedtime procrastination", "dopamine detox"],
+    },
+    {
+        "word": "revenge bedtime procrastination",
+        "phonetic": "rih-VENJ BED-tym proh-kras-tuh-NAY-shuhn",
+        "ipa": "/rɪˈvɛndʒ ˈbɛd.taɪm prəˌkræs.tɪˈneɪ.ʃən/",
+        "senses": [
+            (
+                "noun",
+                "Deliberately staying up late into the night at the expense of sleep in order to reclaim personal leisure time after a busy, controlled workday.",
+                ["Staying up until 2 a.m. reading comics after a twelve-hour shift was pure revenge bedtime procrastination."],
+                ["sleep procrastination"],
+                ["sleep hygiene"],
+            ),
+        ],
+        "related": ["doomscrolling", "burnout", "bed rotting"],
+    },
+    {
+        "word": "bed rotting",
+        "phonetic": "BED ROT-ing",
+        "ipa": "/ˈbɛd ˌrɒt.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(slang) Intentionally spending extended periods lounging in bed scrolling, watching shows, or resting as a passive escape from stress or burnout.",
+                ["After finals week, she dedicated all of Saturday to unapologetic bed rotting with snacks and a book."],
+                ["lounging", "hibernating", "vegging out"],
+                ["hustling", "monk mode"],
+            ),
+        ],
+        "related": ["burnout", "doomscrolling", "monk mode", "niksen"],
+    },
+    {
+        "word": "monk mode",
+        "phonetic": "MUHNGK MOHD",
+        "ipa": "/ˈmʌŋk moʊd/",
+        "senses": [
+            (
+                "noun",
+                "A self-imposed period of strict discipline, minimalism, and digital isolation dedicated to deep focus on personal goals without social distractions.",
+                ["He deleted social media and went into monk mode for six weeks to finish writing his thesis."],
+                ["deep focus", "seclusion", "asceticism"],
+                ["bed rotting", "doomscrolling"],
+            ),
+        ],
+        "related": ["dopamine detox", "bed rotting"],
+    },
+    {
+        "word": "dopamine detox",
+        "phonetic": "DOH-puh-meen DEE-toks",
+        "ipa": "/ˈdoʊ.pə.miːn ˈdiː.tɒks/",
+        "senses": [
+            (
+                "noun",
+                "A temporary abstention from high-stimulation habits—such as social media, video games, and junk food—intended to reset focus and regain enjoyment from quieter activities.",
+                ["A weekend dopamine detox made reading a paperback novel feel absorbing again."],
+                ["digital detox", "reset"],
+                ["doomscrolling", "brainrot"],
+            ),
+        ],
+        "related": ["monk mode", "doomscrolling", "touch grass"],
+    },
+    {
+        "word": "solastalgia",
+        "phonetic": "sol-uh-STAL-juh",
+        "ipa": "/ˌsɒl.əˈstæl.dʒə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A form of existential homesickness or distress experienced while still at home, caused by unwanted environmental degradation or drastic changes to a beloved landscape.",
+                ["Watching the neighborhood's century-old forest cleared for warehouses brought on a sharp ache of solastalgia."],
+                ["eco-anxiety", "homesickness", "grief"],
+                ["contentment", "solace"],
+            ),
+        ],
+        "related": ["hiraeth", "nostalgia", "kenopsia"],
+    },
+    {
+        "word": "kenopsia",
+        "phonetic": "kuh-NOP-see-uh",
+        "ipa": "/kəˈnɒp.si.ə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The eerie, forlorn atmosphere of a place that is normally bustling with people but is now completely abandoned and silent.",
+                ["Walking through an empty airport terminal at 3 a.m. carries an unmistakable feeling of kenopsia."],
+                ["eeriness", "emptiness", "desolation"],
+                ["bustle", "liveliness"],
+            ),
+        ],
+        "related": ["liminal", "sonder", "vellichor"],
+    },
+    {
+        "word": "vellichor",
+        "phonetic": "VEL-ih-kawr",
+        "ipa": "/ˈvɛl.ɪ.kɔːr/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The strange, wistful atmosphere of secondhand bookstores, filled with the quiet passage of time and the unseen lives of thousands of previous readers.",
+                ["Stepping into the dusty wooden aisles of the used bookshop, she was immediately wrapped in vellichor."],
+                ["nostalgia", "wistfulness"],
+                [],
+            ),
+        ],
+        "related": ["tsundoku", "sonder", "kenopsia", "petrichor"],
+    },
+    {
+        "word": "anemoia",
+        "phonetic": "an-uh-MOY-uh",
+        "ipa": "/ˌæn.əˈmɔɪ.ə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "Nostalgia for an era, place, or way of life that one never actually lived through.",
+                ["Looking at warm 1970s Kodachrome street photos often sparks a gentle sense of anemoia."],
+                ["nostalgia", "wistfulness", "longing"],
+                [],
+            ),
+        ],
+        "related": ["hiraeth", "saudade", "vellichor"],
+    },
+    {
+        "word": "monachopsis",
+        "phonetic": "mon-uh-KOP-sis",
+        "ipa": "/ˌmɒn.əˈkɒp.sɪs/",
+        "senses": [
+            (
+                "noun",
+                "The subtle, persistent feeling of being slightly out of place, as though one does not quite fit the environment or crowd.",
+                ["Even surrounded by friendly coworkers at the gala, a quiet monachopsis lingered at the edge of his mind."],
+                ["alienation", "estrangement", "dislocation"],
+                ["belonging", "camaraderie"],
+            ),
+        ],
+        "related": ["sonder", "kenopsia", "ennui"],
+    },
+    {
+        "word": "chrysalism",
+        "phonetic": "KRIS-uh-liz-uhm",
+        "ipa": "/ˈkrɪs.ə.lɪz.əm/",
+        "senses": [
+            (
+                "noun",
+                "The amniotic tranquility of being cozy and safe indoors while a heavy thunderstorm rages outside.",
+                ["Wrapped in a blanket with hot tea as thunder rattled the panes, he savored a moment of pure chrysalism."],
+                ["coziness", "hygge", "tranquility"],
+                ["exposure", "unease"],
+            ),
+        ],
+        "related": ["hygge", "petrichor", "pluviophile"],
+    },
+    {
+        "word": "jamais vu",
+        "phonetic": "ZHAH-may VOO",
+        "ipa": "/ˌʒɑː.meɪ ˈvuː/",
+        "senses": [
+            (
+                "noun",
+                "The uncanny sensation of experiencing a familiar word, person, or situation as if encountering it for the very first time—the opposite of déjà vu.",
+                ["Repeating the word 'door' thirty times in a row can trigger a sudden bout of jamais vu."],
+                ["unfamiliarity", "estrangement"],
+                ["déjà vu", "familiarity"],
+            ),
+        ],
+        "related": ["presque vu", "derealization"],
+    },
+    {
+        "word": "presque vu",
+        "phonetic": "PRESK VOO",
+        "ipa": "/ˌprɛsk ˈvuː/",
+        "senses": [
+            (
+                "noun",
+                "The frustrating tip-of-the-tongue sensation of being right on the brink of recalling a word, name, or epiphany without quite reaching it.",
+                ["He snapped his fingers in presque vu, knowing the actor's face and first letter but not the name."],
+                ["tip-of-the-tongue", "lethologica"],
+                ["recall", "epiphany"],
+            ),
+        ],
+        "related": ["jamais vu", "epiphany"],
+    },
+    {
+        "word": "Dunning-Kruger effect",
+        "phonetic": "DUHN-ing KROO-ger ih-FEKT",
+        "ipa": "/ˈdʌn.ɪŋ ˈkruː.ɡər ɪˈfɛkt/",
+        "aliases": ["dunning kruger", "dunning-kruger"],
+        "senses": [
+            (
+                "noun",
+                "A cognitive bias in which people with limited competence in a domain substantially overestimate their own ability, while true experts often underestimate theirs.",
+                ["After watching one tutorial and declaring software engineering easy, he became a poster child for the Dunning-Kruger effect."],
+                ["overconfidence bias", "illusory superiority"],
+                ["impostor syndrome", "humility"],
+            ),
+        ],
+        "related": ["impostor syndrome", "confirmation bias", "ultracrepidarian"],
+    },
+    {
+        "word": "Baader-Meinhof phenomenon",
+        "phonetic": "BAH-der MYN-hof fih-NOM-uh-non",
+        "ipa": "/ˈbɑː.dər ˈmaɪn.hɒf fɪˈnɒm.ɪ.nɒn/",
+        "aliases": ["baader-meinhof", "frequency illusion"],
+        "senses": [
+            (
+                "noun",
+                "Also known as the frequency illusion: the cognitive bias where something you just learned or noticed suddenly seems to appear everywhere around you.",
+                ["Right after learning the word 'limerence', she ran into it three times in one week—classic Baader-Meinhof phenomenon."],
+                ["frequency illusion", "recency illusion"],
+                [],
+            ),
+        ],
+        "related": ["apophenia", "confirmation bias"],
+    },
+    {
+        "word": "confirmation bias",
+        "phonetic": "kon-fer-MAY-shuhn BY-uhs",
+        "ipa": "/ˌkɒn.fərˈmeɪ.ʃən ˈbaɪ.əs/",
+        "senses": [
+            (
+                "noun",
+                "The tendency to search for, interpret, favor, and remember information in a way that confirms one's preexisting beliefs while ignoring contradictory evidence.",
+                ["Social media feeds can amplify confirmation bias by surfacing only posts that match what you already agree with."],
+                ["selective perception", "prejudice"],
+                ["objectivity", "open-mindedness"],
+            ),
+        ],
+        "related": ["echo chamber", "filter bubble", "cognitive dissonance", "apophenia"],
+    },
+    {
+        "word": "cognitive dissonance",
+        "phonetic": "KOG-nih-tiv DIS-uh-nuhns",
+        "ipa": "/ˈkɒɡ.nɪ.tɪv ˈdɪs.ə.nəns/",
+        "senses": [
+            (
+                "noun",
+                "The mental discomfort experienced when holding two conflicting beliefs, values, or attitudes simultaneously, or when one's actions contradict one's stated principles.",
+                ["Buying fast fashion while advocating for sustainability created an uncomfortable sense of cognitive dissonance."],
+                ["mental conflict", "inner tension"],
+                ["consistency", "alignment"],
+            ),
+        ],
+        "related": ["confirmation bias", "rationalization"],
+    },
+    {
+        "word": "ick",
+        "phonetic": "IK",
+        "ipa": "/ɪk/",
+        "senses": [
+            (
+                "noun",
+                "(slang) A sudden, visceral wave of turn-off, repulsion, or cringe toward someone you were previously romantically interested in, often triggered by a trivial quirk.",
+                ["Seeing him snap his fingers at the waiter gave her an instant ick."],
+                ["turn-off", "repulsion", "cringe"],
+                ["crush", "attraction", "rizz"],
+            ),
+        ],
+        "related": ["cringe", "red flag", "beige flag"],
+    },
+    {
+        "word": "red flag",
+        "phonetic": "RED FLAG",
+        "ipa": "/ˌrɛd ˈflæɡ/",
+        "senses": [
+            (
+                "noun",
+                "A clear warning sign of potentially toxic, manipulative, dishonest, or problematic behavior in a person, relationship, or workplace.",
+                ["Talking disrespectfully about every past partner on a first date is a major red flag."],
+                ["warning sign", "danger signal", "dealbreaker"],
+                ["green flag"],
+            ),
+        ],
+        "related": ["green flag", "beige flag", "ick", "gaslighting"],
+    },
+    {
+        "word": "green flag",
+        "phonetic": "GREEN FLAG",
+        "ipa": "/ˌɡriːn ˈflæɡ/",
+        "senses": [
+            (
+                "noun",
+                "A reassuring positive sign indicating emotional maturity, kindness, reliability, or healthy compatibility in a person or workplace.",
+                ["Admitting when he was wrong without getting defensive was a huge green flag."],
+                ["good sign", "reassurance", "plus"],
+                ["red flag"],
+            ),
+        ],
+        "related": ["red flag", "beige flag"],
+    },
+    {
+        "word": "beige flag",
+        "phonetic": "BAYZH FLAG",
+        "ipa": "/ˌbeɪʒ ˈflæɡ/",
+        "senses": [
+            (
+                "noun",
+                "(slang) An oddly specific, harmlessly quirky, or mildly boring trait in a partner that is neither a warning sign nor a virtue, just amusingly peculiar.",
+                ["His beige flag is naming every houseplant after a 19th-century composer."],
+                ["quirk", "eccentricity", "idiosyncrasy"],
+                ["red flag", "green flag"],
+            ),
+        ],
+        "related": ["red flag", "green flag", "ick"],
+    },
+    {
+        "word": "soft launch",
+        "phonetic": "SAWFT LAWNCH",
+        "ipa": "/ˌsɒft ˈlɔːntʃ/",
+        "senses": [
+            (
+                "noun",
+                "(slang) A subtle social media hint that you are in a new relationship—such as posting two coffee cups or a cropped shoulder—without showing your partner's face or tagging them.",
+                ["Everyone spotted the soft launch when she posted a photo of two wine glasses at dinner."],
+                ["subtle reveal", "teaser"],
+                ["hard launch"],
+            ),
+            (
+                "verb",
+                "To release a product, feature, or personal milestone quietly to a limited audience before a full public announcement.",
+                ["The bakery decided to soft launch on Friday to test its ovens before the grand opening."],
+                ["preview", "pilot"],
+                ["hard launch"],
+            ),
+        ],
+        "related": ["hard launch", "situationship"],
+    },
+    {
+        "word": "hard launch",
+        "phonetic": "HAHRD LAWNCH",
+        "ipa": "/ˌhɑːrd ˈlɔːntʃ/",
+        "senses": [
+            (
+                "noun",
+                "(slang) An explicit, unmistakable public announcement of a new romantic relationship on social media, typically featuring a clear couple photo and tag.",
+                ["They skipped the subtle clues and went straight to a hard launch from their Paris trip."],
+                ["official reveal", "announcement"],
+                ["soft launch"],
+            ),
+        ],
+        "related": ["soft launch", "situationship"],
+    },
+    {
+        "word": "quiet quitting",
+        "phonetic": "KWY-it KWIT-ing",
+        "ipa": "/ˈkwaɪ.ət ˈkwɪt.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Doing the exact duties outlined in one's job description without volunteering for unpaid overtime, extra tasks, or hustle culture—rejecting the idea that work must define one's life.",
+                ["What managers called quiet quitting, employees simply called working their contracted hours."],
+                ["acting your wage", "setting work boundaries"],
+                ["overworking", "hustling"],
+            ),
+        ],
+        "related": ["quiet firing", "burnout", "side hustle"],
+    },
+    {
+        "word": "quiet firing",
+        "phonetic": "KWY-it FY-er-ing",
+        "ipa": "/ˈkwaɪ.ət ˈfaɪə.rɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "A passive-aggressive management tactic of making an employee's job unpleasant—by withholding raises, support, or meaningful work—so they resign voluntarily.",
+                ["Being excluded from every planning meeting felt like a clear case of quiet firing."],
+                ["constructive dismissal", "pushing out"],
+                ["mentoring", "promotion"],
+            ),
+        ],
+        "related": ["quiet quitting", "burnout"],
+    },
+    {
+        "word": "aphantasia",
+        "phonetic": "ay-fan-TAY-zhuh",
+        "ipa": "/ˌeɪ.fænˈteɪ.ʒə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The inability to voluntarily form mental imagery—experiencing a 'blind mind's eye' when asked to picture an object or scene.",
+                ["She discovered she had aphantasia when she realized other people literally see an apple when told to imagine one."],
+                ["mind-blindness"],
+                ["hyperphantasia", "visualization"],
+            ),
+        ],
+        "related": ["hyperphantasia", "synesthesia"],
+    },
+    {
+        "word": "hyperphantasia",
+        "phonetic": "hy-per-fan-TAY-zhuh",
+        "ipa": "/ˌhaɪ.pər.fænˈteɪ.ʒə/",
+        "senses": [
+            (
+                "noun",
+                "The condition of possessing extraordinarily vivid, lifelike mental imagery—the opposite extreme of aphantasia.",
+                ["Because of her hyperphantasia, reading a novel felt almost indistinguishable from watching a movie."],
+                ["vivid imagination"],
+                ["aphantasia"],
+            ),
+        ],
+        "related": ["aphantasia", "synesthesia"],
+    },
+    {
+        "word": "misophonia",
+        "phonetic": "mis-uh-FOH-nee-uh",
+        "ipa": "/ˌmɪs.əˈfoʊ.ni.ə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A strong, involuntary emotional or physiological reaction—typically intense irritation, anger, or panic—triggered by specific everyday sounds such as chewing, pen clicking, or slurping.",
+                ["Noise-canceling headphones are essential in an open office when you live with misophonia."],
+                ["sound sensitivity"],
+                [],
+            ),
+        ],
+        "related": ["sensory overload", "neurodivergent"],
+    },
+    {
+        "word": "thalassophobia",
+        "phonetic": "thuh-las-uh-FOH-bee-uh",
+        "ipa": "/θəˌlæs.əˈfoʊ.bi.ə/",
+        "senses": [
+            (
+                "noun",
+                "An intense fear of deep, dark bodies of water such as the open ocean, sea trenches, and what might lurk unseen beneath the surface.",
+                ["Looking straight down into the pitch-black abyss off the boat triggered his thalassophobia."],
+                ["fear of deep water"],
+                ["thalassophilia"],
+            ),
+        ],
+        "related": ["trypophobia", "pluviophile"],
+    },
+    {
+        "word": "trypophobia",
+        "phonetic": "trip-uh-FOH-bee-uh",
+        "ipa": "/ˌtrɪp.əˈfoʊ.bi.ə/",
+        "senses": [
+            (
+                "noun",
+                "A visceral aversion, revulsion, or discomfort triggered by closely packed clusters of small holes or bumps, such as lotus seed pods or honeycombs.",
+                ["Close-up photos of lotus pods often provoke an instant skin-crawling reaction in people with trypophobia."],
+                ["hole aversion"],
+                [],
+            ),
+        ],
+        "related": ["thalassophobia", "misophonia"],
+    },
+
+    # =========================================================================
+    # CULTURAL, UNTRANSLATABLE, LITERARY & RARE ENGLISH WORDS
+    # =========================================================================
+    {
+        "word": "petrichor",
+        "phonetic": "PET-rih-kawr",
+        "ipa": "/ˈpɛt.rɪ.kɔːr/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The warm, earthy, pleasant scent produced when rain falls on dry soil and sun-baked stone after a long spell of dry weather.",
+                ["Opening the window as the summer storm broke let the unmistakable aroma of petrichor fill the room."],
+                ["rain scent", "earthy aroma"],
+                [],
+            ),
+        ],
+        "related": ["pluviophile", "chrysalism", "apricity"],
+    },
+    {
+        "word": "hiraeth",
+        "phonetic": "HEER-eyeth",
+        "ipa": "/ˈhɪə.raɪθ/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Welsh word expressing deep, wistful homesickness or longing for a home, time, or place to which one cannot return—or that may never have existed.",
+                ["Hearing the old folk melody stirred an aching hiraeth for the coastal village of his childhood."],
+                ["homesickness", "saudade", "nostalgia", "yearning"],
+                ["contentment"],
+            ),
+        ],
+        "related": ["saudade", "fernweh", "solastalgia", "anemoia"],
+    },
+    {
+        "word": "fernweh",
+        "phonetic": "FAIRN-vay",
+        "ipa": "/ˈfɛərn.veɪ/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A German loanword meaning 'farsickness'—an ache or longing to travel to distant, unseen places, the opposite of homesickness.",
+                ["Every autumn, maps and departure boards gave her an irresistible bout of fernweh."],
+                ["wanderlust", "farsickness"],
+                ["homesickness", "hiraeth"],
+            ),
+        ],
+        "related": ["hiraeth", "saudade", "wanderlust"],
+    },
+    {
+        "word": "saudade",
+        "phonetic": "sow-DAH-jee",
+        "ipa": "/saʊˈdɑː.də/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Portuguese and Galician word for a deep, bittersweet emotional state of nostalgic longing for someone or something beloved that is absent or lost.",
+                ["Fado music captures the essence of saudade—grief braided tightly with grateful remembrance."],
+                ["longing", "melancholy", "nostalgia", "hiraeth"],
+                ["indifference"],
+            ),
+        ],
+        "related": ["hiraeth", "fernweh", "anemoia"],
+    },
+    {
+        "word": "hygge",
+        "phonetic": "HOO-guh",
+        "ipa": "/ˈhuː.ɡə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Danish and Norwegian concept of cozy contentment, warmth, and convivial comfort found in simple everyday pleasures like candlelight, wool blankets, and good company.",
+                ["Wool socks, cinnamon rolls, and a crackling fireplace embodied winter hygge."],
+                ["coziness", "warmth", "comfort", "conviviality"],
+                ["bleakness", "austerity"],
+            ),
+        ],
+        "related": ["lagom", "fika", "chrysalism", "gezelligheid"],
+    },
+    {
+        "word": "ikigai",
+        "phonetic": "ee-kee-GY",
+        "ipa": "/ˌiː.kiˈɡaɪ/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Japanese concept meaning 'a reason for being'—the sense of purpose and quiet joy that gives life meaning and makes getting up each morning worthwhile.",
+                ["Teaching neighborhood kids carpentry after retirement became his true ikigai."],
+                ["purpose", "calling", "raison d'être", "vocation"],
+                ["aimlessness", "ennui"],
+            ),
+        ],
+        "related": ["wabi-sabi", "kintsugi", "komorebi", "tsundoku"],
+    },
+    {
+        "word": "kintsugi",
+        "phonetic": "kin-SOO-gee",
+        "ipa": "/kɪnˈsuː.ɡi/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The traditional Japanese art of repairing broken pottery with lacquer dusted with powdered gold, celebrating fractures and history as part of an object's beauty rather than hiding them.",
+                ["She treated the setback as kintsugi—evidence of resilience rather than a flaw to conceal."],
+                ["golden joinery", "restoration"],
+                [],
+            ),
+        ],
+        "related": ["wabi-sabi", "ikigai"],
+    },
+    {
+        "word": "wabi-sabi",
+        "phonetic": "WAH-bee SAH-bee",
+        "ipa": "/ˌwɑː.bi ˈsɑː.bi/",
+        "wotd": True,
+        "aliases": ["wabi sabi"],
+        "senses": [
+            (
+                "noun",
+                "A Japanese aesthetic worldview centered on finding quiet beauty in imperfection, impermanence, weathered simplicity, and natural asymmetry.",
+                ["The handmade stoneware mug with its slightly uneven glaze captured the spirit of wabi-sabi."],
+                ["imperfect beauty", "simplicity", "rusticity"],
+                ["perfectionism", "ornateness"],
+            ),
+        ],
+        "related": ["kintsugi", "mono no aware", "komorebi", "ikigai"],
+    },
+    {
+        "word": "tsundoku",
+        "phonetic": "tsoon-DOH-koo",
+        "ipa": "/tsʊnˈdoʊ.kuː/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Japanese word for the habit of buying books and letting them pile up unread around the house.",
+                ["Her nightstand tower was living proof of tsundoku, yet she still couldn't walk past a bookshop."],
+                ["book hoarding", "unread pile"],
+                [],
+            ),
+        ],
+        "related": ["vellichor", "abibliophobia", "bibliophile"],
+    },
+    {
+        "word": "komorebi",
+        "phonetic": "koh-moh-REH-bee",
+        "ipa": "/ˌkoʊ.moʊˈrɛ.bi/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Japanese word describing the dappled sunlight that filters gently through the leaves of trees.",
+                ["They paused along the forest trail to watch the komorebi dance across the mossy path."],
+                ["dappled sunlight", "sunbeams"],
+                [],
+            ),
+        ],
+        "related": ["shinrin-yoku", "psithurism", "petrichor", "wabi-sabi"],
+    },
+    {
+        "word": "shinrin-yoku",
+        "phonetic": "shin-rin YOH-koo",
+        "ipa": "/ˌʃɪn.rɪn ˈjoʊ.kuː/",
+        "aliases": ["forest bathing"],
+        "senses": [
+            (
+                "noun",
+                "Literally 'forest bathing'—the Japanese practice of immersing oneself slowly and mindfully in a woodland atmosphere to restore calm and well-being.",
+                ["An unhurried hour of shinrin-yoku lowered his stress far more than staring at a gym screen."],
+                ["forest bathing", "nature immersion"],
+                [],
+            ),
+        ],
+        "related": ["komorebi", "touch grass", "psithurism"],
+    },
+    {
+        "word": "mono no aware",
+        "phonetic": "MOH-noh noh ah-WAH-reh",
+        "ipa": "/ˌmoʊ.noʊ noʊ ɑːˈwɑː.reɪ/",
+        "senses": [
+            (
+                "noun",
+                "A Japanese aesthetic sensibility describing a gentle, bittersweet awareness of the impermanence of things—like cherry blossoms falling at the height of their bloom.",
+                ["The final scene lingered on empty autumn benches, suffused with quiet mono no aware."],
+                ["transience", "poignancy", "bittersweetness"],
+                [],
+            ),
+        ],
+        "related": ["wabi-sabi", "ephemeral", "yugen"],
+    },
+    {
+        "word": "yugen",
+        "phonetic": "YOO-gen",
+        "ipa": "/ˈjuː.ɡɛn/",
+        "senses": [
+            (
+                "noun",
+                "A Japanese aesthetic concept referring to a profound, mysterious grace and subtle depth in the universe that can be sensed emotionally rather than fully put into words.",
+                ["Watching mist drift slowly across distant mountain ridges evokes a stillness akin to yugen."],
+                ["ineffability", "profundity", "mystery"],
+                [],
+            ),
+        ],
+        "related": ["mono no aware", "wabi-sabi", "ineffable"],
+    },
+    {
+        "word": "meraki",
+        "phonetic": "meh-RAH-kee",
+        "ipa": "/mɛˈrɑː.ki/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A modern Greek word describing the act of doing something with soul, creativity, and wholehearted love—leaving a piece of yourself in your work.",
+                ["You could taste the meraki in every dish that came out of the tiny family kitchen."],
+                ["passion", "craftsmanship", "devotion"],
+                ["apathy", "perfunctoriness"],
+            ),
+        ],
+        "related": ["ikigai", "sprezzatura"],
+    },
+    {
+        "word": "lagom",
+        "phonetic": "LAH-gom",
+        "ipa": "/ˈlɑː.ɡɒm/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Swedish word and lifestyle philosophy meaning 'not too little, not too much—just the right amount'; balanced moderation.",
+                ["The studio's design embraced lagom, keeping everything functional, bright, and uncluttered."],
+                ["moderation", "balance", "sufficiency"],
+                ["excess", "scarcity"],
+            ),
+        ],
+        "related": ["hygge", "fika", "niksen"],
+    },
+    {
+        "word": "fika",
+        "phonetic": "FEE-kuh",
+        "ipa": "/ˈfiː.kə/",
+        "senses": [
+            (
+                "noun",
+                "A cherished Swedish social ritual of pausing the day to sit down over coffee and pastries—such as cardamom buns—with friends or colleagues.",
+                ["Afternoon fika gave the whole engineering team a relaxed twenty minutes to chat away from their screens."],
+                ["coffee break", "social pause"],
+                [],
+            ),
+        ],
+        "related": ["hygge", "lagom", "sobremesa"],
+    },
+    {
+        "word": "sobremesa",
+        "phonetic": "soh-breh-MEH-sah",
+        "ipa": "/ˌsoʊ.breɪˈmeɪ.sə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Spanish word for the unhurried, warm period of conversation and relaxation spent lingering around the dining table after finishing a meal.",
+                ["Dinner lasted an hour, but the sobremesa stretched effortlessly until midnight."],
+                ["after-dinner conversation", "conviviality"],
+                [],
+            ),
+        ],
+        "related": ["fika", "hygge", "convivial"],
+    },
+    {
+        "word": "sisu",
+        "phonetic": "SEE-soo",
+        "ipa": "/ˈsiː.suː/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Finnish concept of extraordinary grit, stoic determination, and quiet resilience in the face of seemingly impossible odds.",
+                ["Finishing the icy marathon against bitter headwinds required sheer sisu."],
+                ["grit", "fortitude", "tenacity", "resilience"],
+                ["surrender", "timidity"],
+            ),
+        ],
+        "related": ["resilient", "tenacious", "stoic"],
+    },
+    {
+        "word": "niksen",
+        "phonetic": "NIK-suhn",
+        "ipa": "/ˈnɪk.sən/",
+        "senses": [
+            (
+                "noun",
+                "The Dutch practice of purposefully doing nothing—daydreaming or looking out the window without productivity goals or screens—to recharge the mind.",
+                ["Ten minutes of niksen on the porch did more for her creativity than another cup of espresso."],
+                ["idling", "rest", "unstructured leisure"],
+                ["hustling", "overworking"],
+            ),
+        ],
+        "related": ["hygge", "lagom", "bed rotting", "burnout"],
+    },
+    {
+        "word": "freudenfreude",
+        "phonetic": "FROY-duhn-froy-duh",
+        "ipa": "/ˈfrɔɪ.dən.frɔɪ.də/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "Wholehearted joy and delight taken in someone else's good fortune or success—the direct opposite of schadenfreude.",
+                ["Hearing that his former apprentice won the design award filled him with genuine freudenfreude."],
+                ["sympathetic joy", "mudita", "compersion"],
+                ["schadenfreude", "envy"],
+            ),
+        ],
+        "related": ["schadenfreude", "empathy"],
+    },
+    {
+        "word": "hauntology",
+        "phonetic": "hawn-TOL-uh-jee",
+        "ipa": "/hɔːnˈtɒl.ə.dʒi/",
+        "senses": [
+            (
+                "noun",
+                "A philosophical and cultural concept describing how elements of the past—especially lost or imagined futures—persist and haunt the present like a ghost.",
+                ["The album's crackly analog synths and retro sci-fi melodies tapped directly into musical hauntology."],
+                ["spectral nostalgia", "cultural haunting"],
+                [],
+            ),
+        ],
+        "related": ["anemoia", "liminal", "nostalgia"],
+    },
+    {
+        "word": "liminal",
+        "phonetic": "LIM-ih-nuhl",
+        "ipa": "/ˈlɪm.ɪ.nəl/",
+        "wotd": True,
+        "senses": [
+            (
+                "adjective",
+                "Occupying an in-between threshold or transitional state—often used of eerie, empty corridors, waiting rooms, or twilight hours that feel suspended between places or eras.",
+                ["Fluorescent-lit hotel hallways at midnight have an unmistakably liminal quality."],
+                ["transitional", "in-between", "threshold"],
+                ["settled", "permanent"],
+            ),
+        ],
+        "related": ["liminality", "kenopsia", "hauntology"],
+    },
+    {
+        "word": "apricity",
+        "phonetic": "uh-PRIS-ih-tee",
+        "ipa": "/əˈprɪs.ɪ.ti/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The gentle warmth of the sun felt on a crisp, cold winter's day.",
+                ["Stopping on the park bench to close her eyes in the January apricity brightened the whole afternoon."],
+                ["winter sunlight", "sun-warmth"],
+                ["chill", "frost"],
+            ),
+        ],
+        "related": ["petrichor", "komorebi", "psithurism"],
+    },
+    {
+        "word": "psithurism",
+        "phonetic": "SITH-yoo-riz-uhm",
+        "ipa": "/ˈsɪθ.jʊə.rɪz.əm/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The soft whispering or rustling sound of wind moving through tree leaves.",
+                ["Lying in the hammock, he drifted off to the soothing psithurism of the birch grove."],
+                ["rustling", "whispering leaves"],
+                [],
+            ),
+        ],
+        "related": ["komorebi", "petrichor", "shinrin-yoku"],
+    },
+    {
+        "word": "ultracrepidarian",
+        "phonetic": "uhl-truh-krep-ih-DAIR-ee-uhn",
+        "ipa": "/ˌʌl.trə.krɛp.ɪˈdɛə.ri.ən/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A person who confidently gives opinions and advice on subjects far outside their actual area of knowledge or expertise.",
+                ["Every comment section attracts at least one ultracrepidarian lecturing specialists on their own field."],
+                ["armchair expert", "know-it-all", "dilettante"],
+                ["specialist", "authority", "expert"],
+            ),
+            (
+                "adjective",
+                "Expressing presumptuous opinions beyond one's competence or sphere of knowledge.",
+                ["His ultracrepidarian critique of the bridge's structural engineering drew amused glances."],
+                ["presumptuous", "overconfident"],
+                ["informed", "humble"],
+            ),
+        ],
+        "related": ["Dunning-Kruger effect", "reply guy", "mansplaining"],
+    },
+    {
+        "word": "abibliophobia",
+        "phonetic": "ay-bib-lee-uh-FOH-bee-uh",
+        "ipa": "/eɪˌbɪb.li.əˈfoʊ.bi.ə/",
+        "senses": [
+            (
+                "noun",
+                "The humorous or genuine fear of running out of books to read.",
+                ["Packing four thick paperbacks for a two-day flight was pure abibliophobia."],
+                ["fear of no books"],
+                [],
+            ),
+        ],
+        "related": ["tsundoku", "vellichor", "bibliophile", "logophile"],
+    },
+    {
+        "word": "logophile",
+        "phonetic": "LOG-uh-fyl",
+        "ipa": "/ˈlɒɡ.ə.faɪl/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A lover of words, etymology, and language.",
+                ["As an unapologetic logophile, he read dictionaries for pleasure the way others read novels."],
+                ["word lover", "lexicophile", "wordsmith"],
+                [],
+            ),
+        ],
+        "related": ["lexicon", "bibliophile", "mondegreen", "eggcorn"],
+    },
+    {
+        "word": "mondegreen",
+        "phonetic": "MON-dih-green",
+        "ipa": "/ˈmɒn.dɪ.ɡriːn/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A misheard song lyric or spoken phrase that is reinterpreted into a new, often unintentionally funny meaning (such as hearing 'excuse me while I kiss this guy' instead of 'kiss the sky').",
+                ["Discovering decades later that your favorite chorus was a mondegreen is a universal rite of passage."],
+                ["mishearing", "lyric slip"],
+                [],
+            ),
+        ],
+        "related": ["eggcorn", "malapropism", "spoonerism"],
+    },
+    {
+        "word": "eggcorn",
+        "phonetic": "EG-kawrn",
+        "ipa": "/ˈɛɡ.kɔːrn/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A plausible-sounding misheard substitution of a word or phrase that still makes a kind of folk-etymological sense—such as saying 'old-timers' disease' for 'Alzheimer's disease' or 'for all intensive purposes' for 'for all intents and purposes'.",
+                ["Writing 'damp squid' instead of 'damp squib' is a classic English eggcorn."],
+                ["folk etymology", "misnomer"],
+                [],
+            ),
+        ],
+        "related": ["mondegreen", "malapropism", "contronym"],
+    },
+    {
+        "word": "contronym",
+        "phonetic": "KON-truh-nim",
+        "ipa": "/ˈkɒn.trə.nɪm/",
+        "wotd": True,
+        "aliases": ["autoantonym", "auto-antonym", "Janus word"],
+        "senses": [
+            (
+                "noun",
+                "A word that has two opposite meanings depending on context—such as 'sanction' (to approve or to penalize), 'cleave' (to split apart or to cling together), or 'dust' (to remove dust or to sprinkle with powder).",
+                ["'Oversight' is a notoriously tricky contronym, meaning both watchful supervision and an accidental omission."],
+                ["autoantonym", "Janus word"],
+                [],
+            ),
+        ],
+        "related": ["backronym", "retronym", "logophile"],
+    },
+    {
+        "word": "backronym",
+        "phonetic": "BAK-ruh-nim",
+        "ipa": "/ˈbæk.rə.nɪm/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "An acronym constructed retroactively to fit an already existing word, often for humor, branding, or folk etymology (such as claiming 'SOS' stands for 'Save Our Souls').",
+                ["Many viral etymology posts turn out to be clever backronyms rather than real word histories."],
+                ["retroactive acronym", "aptronym"],
+                [],
+            ),
+        ],
+        "related": ["retronym", "contronym", "portmanteau"],
+    },
+    {
+        "word": "sprezzatura",
+        "phonetic": "spret-sah-TOOR-uh",
+        "ipa": "/ˌsprɛt.səˈtʊə.rə/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "An Italian word for studied nonchalance—the art of performing something difficult or dressing impeccably while making it look completely effortless.",
+                ["The violinist played the blistering cadenza with calm sprezzatura, never once breaking a sweat."],
+                ["nonchalance", "effortlessness", "grace", "panache"],
+                ["stiffness", "awkwardness"],
+            ),
+        ],
+        "related": ["panache", "nonchalant", "meraki"],
+    },
+    {
+        "word": "pluviophile",
+        "phonetic": "PLOO-vee-uh-fyl",
+        "ipa": "/ˈpluː.vi.ə.faɪl/",
+        "senses": [
+            (
+                "noun",
+                "A person who loves rain and finds deep peace, comfort, and joy on rainy days.",
+                ["As a true pluviophile, she kept the curtains wide open whenever dark clouds rolled in."],
+                ["rain lover"],
+                [],
+            ),
+        ],
+        "related": ["petrichor", "chrysalism", "nyctophilia"],
+    },
+    {
+        "word": "nyctophilia",
+        "phonetic": "nik-tuh-FIL-ee-uh",
+        "ipa": "/ˌnɪk.təˈfɪl.i.ə/",
+        "senses": [
+            (
+                "noun",
+                "A strong love of nighttime, darkness, and the quiet solitude that comes after sunset.",
+                ["His nyctophilia made midnight walks through the silent city his favorite part of the day."],
+                ["love of night"],
+                ["nyctophobia"],
+            ),
+        ],
+        "related": ["nocturnal", "pluviophile"],
+    },
+
+    # =========================================================================
+    # REDDIT, FORUMS & ONLINE ARGUMENTATION TERMS
+    # =========================================================================
+    {
+        "word": "subreddit",
+        "phonetic": "SUHB-red-it",
+        "ipa": "/ˈsʌb.rɛd.ɪt/",
+        "senses": [
+            (
+                "noun",
+                "A dedicated forum or topic-specific community on the website Reddit, prefixed with 'r/' (such as r/askscience or r/books) and moderated by volunteer users.",
+                ["There is a specialized subreddit for practically every hobby, from fountain pens to sourdough bread."],
+                ["community", "forum", "board", "sub"],
+                [],
+            ),
+        ],
+        "related": ["redditor", "upvote", "downvote", "karma", "mod", "flair", "megathread"],
+    },
+    {
+        "word": "redditor",
+        "phonetic": "RED-ih-ter",
+        "ipa": "/ˈrɛd.ɪ.tər/",
+        "senses": [
+            (
+                "noun",
+                "A registered user or regular participant on the social news and discussion platform Reddit.",
+                ["A helpful redditor tracked down the obscure 1990s textbook in less than ten minutes."],
+                ["forum user", "poster", "commenter"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "OP", "lurker", "karma"],
+    },
+    {
+        "word": "upvote",
+        "phonetic": "UHP-voht",
+        "ipa": "/ˈʌp.voʊt/",
+        "senses": [
+            (
+                "verb",
+                "To cast a positive approval vote on a post or comment on Reddit or a similar platform, raising its visibility and contributing to its author's karma.",
+                ["She upvoted the detailed explanation so other readers would see it at the top of the thread."],
+                ["endorse", "boost", "like"],
+                ["downvote"],
+            ),
+            (
+                "noun",
+                "A positive vote cast on a post or comment to signal agreement, quality, or relevance.",
+                ["The step-by-step repair guide quickly earned thousands of upvotes."],
+                ["endorsement", "like"],
+                ["downvote"],
+            ),
+        ],
+        "related": ["downvote", "karma", "subreddit", "ratio"],
+    },
+    {
+        "word": "downvote",
+        "phonetic": "DOWN-voht",
+        "ipa": "/ˈdaʊn.voʊt/",
+        "senses": [
+            (
+                "verb",
+                "To cast a negative vote on a post or comment on Reddit or a similar platform, lowering its score and visibility.",
+                ["Off-topic spam comments were rapidly downvoted to the bottom of the thread."],
+                ["bury", "disapprove", "dislike"],
+                ["upvote"],
+            ),
+            (
+                "noun",
+                "A negative vote on an online post or comment.",
+                ["His unhelpful sarcastic reply collected dozens of downvotes within minutes."],
+                ["dislike", "disapproval"],
+                ["upvote"],
+            ),
+        ],
+        "related": ["upvote", "karma", "brigading", "subreddit"],
+    },
+    {
+        "word": "karma",
+        "phonetic": "KAHR-muh",
+        "ipa": "/ˈkɑːr.mə/",
+        "senses": [
+            (
+                "noun",
+                "(Reddit / internet) A cumulative user reputation score reflecting the net upvotes received on a user's posts and comments.",
+                ["Some large subreddits require a minimum amount of karma before new accounts can post links."],
+                ["reputation", "points", "score"],
+                [],
+            ),
+        ],
+        "related": ["upvote", "downvote", "karma farming", "subreddit"],
+    },
+    {
+        "word": "karma farming",
+        "phonetic": "KAHR-muh FAHR-ming",
+        "ipa": "/ˈkɑːr.mə ˈfɑːr.mɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(Reddit) The practice of reposting viral content, clickbait, or low-effort crowd-pleasing posts specifically to accumulate Reddit karma points.",
+                ["Commenters called out the account for karma farming after spotting the same stolen photo posted five times."],
+                ["reposting", "engagement bait", "clout chasing"],
+                ["OC"],
+            ),
+        ],
+        "related": ["karma", "repost", "bot", "engagement bait"],
+    },
+    {
+        "word": "TL;DR",
+        "phonetic": "TEE-el DEE-ahr",
+        "ipa": "/ˌtiː.ɛl.diːˈɑːr/",
+        "aliases": ["tldr", "tl dr"],
+        "senses": [
+            (
+                "noun",
+                "Abbreviation for 'Too Long; Didn't Read'—a brief, one- or two-sentence summary placed at the top or bottom of a long post, article, or email.",
+                ["Here's the TL;DR: the new firmware fixes the battery drain and keeps all your saved settings."],
+                ["summary", "synopsis", "recap", "gist"],
+                ["deep dive", "wall of text"],
+            ),
+            (
+                "interjection",
+                "Used informally to indicate that a message or post was too lengthy to read in full.",
+                ["TL;DR—can someone give me the three-bullet version of that report?"],
+                ["in short", "long story short"],
+                [],
+            ),
+        ],
+        "related": ["ELI5", "deep dive", "infodump"],
+    },
+    {
+        "word": "ELI5",
+        "phonetic": "EE-el-eye-FYV",
+        "ipa": "/ˌiː.ɛl.aɪˈfaɪv/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Explain Like I'm 5'—a Reddit-popularized request for a simple, jargon-free explanation of a complex topic that any layperson can understand.",
+                ["Could someone give me an ELI5 on how public-key encryption actually works?"],
+                ["plain-English explanation", "simplification"],
+                ["jargon", "deep dive"],
+            ),
+        ],
+        "related": ["TL;DR", "subreddit", "TIL"],
+    },
+    {
+        "word": "AMA",
+        "phonetic": "AY-em-AY",
+        "ipa": "/ˌeɪ.ɛmˈeɪ/",
+        "senses": [
+            (
+                "noun",
+                "Stands for 'Ask Me Anything'—an interactive Q&A thread (popularized on Reddit's r/IAmA) in which a guest, expert, or person with an unusual experience answers open questions from the community.",
+                ["The NASA flight director hosted a three-hour AMA answering questions about the Mars rover."],
+                ["Q&A", "interview", "open forum"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "OP", "megathread"],
+    },
+    {
+        "word": "AITA",
+        "phonetic": "AY-eye-tee-AY",
+        "ipa": "/ˌeɪ.aɪ.tiːˈeɪ/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Am I The Asshole?'—a Reddit format (from r/AmItheAsshole) in which someone describes a real-life interpersonal conflict and asks readers to judge whether they were in the wrong.",
+                ["The post started with 'AITA for refusing to swap my window seat on an eight-hour flight?'"],
+                ["moral dilemma", "judgment request"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "TIFU", "OP", "throwaway"],
+    },
+    {
+        "word": "TIL",
+        "phonetic": "TEE-eye-EL",
+        "ipa": "/ˌtiː.aɪˈɛl/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Today I Learned'—used on Reddit and across the internet to introduce a surprising or interesting fact that the speaker just discovered.",
+                ["TIL that octopuses have three hearts and blue copper-based blood."],
+                ["fun fact", "discovery"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "ELI5", "TIFU"],
+    },
+    {
+        "word": "TIFU",
+        "phonetic": "TEE-eye-ef-YOO",
+        "ipa": "/ˌtiː.aɪ.ɛfˈjuː/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Today I Fucked Up'—a Reddit storytelling format used to share an embarrassing, funny, or costly personal blunder.",
+                ["His TIFU about accidentally hitting Reply All on a company-wide email made the front page."],
+                ["blunder", "mishap", "gaffe"],
+                [],
+            ),
+        ],
+        "related": ["AITA", "TIL", "subreddit", "throwaway"],
+    },
+    {
+        "word": "CMV",
+        "phonetic": "SEE-em-VEE",
+        "ipa": "/ˌsiː.ɛmˈviː/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Change My View'—a discussion prompt (from Reddit's r/changemyview) inviting respectful counterarguments that might persuade the author to reconsider an opinion.",
+                ["CMV: Public libraries are the single most undervalued institution in modern cities."],
+                ["debate prompt", "open challenge"],
+                [],
+            ),
+        ],
+        "related": ["steelman", "subreddit", "hot take"],
+    },
+    {
+        "word": "DAE",
+        "phonetic": "DEE-ay-EE",
+        "ipa": "/ˌdiː.eɪˈiː/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Does Anyone Else'—used in online forums to ask whether others share an unusual habit, preference, or observation.",
+                ["DAE rehearse conversations in the shower days before they actually happen?"],
+                [],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "TIL"],
+    },
+    {
+        "word": "OP",
+        "phonetic": "OH-PEE",
+        "ipa": "/ˌoʊˈpiː/",
+        "senses": [
+            (
+                "noun",
+                "(forums / Reddit) Stands for 'Original Poster'—the user who started the current thread or submitted the main post.",
+                ["Thanks for the follow-up photo, OP—the finished bookshelf looks incredible!"],
+                ["author", "thread starter"],
+                ["lurker"],
+            ),
+            (
+                "adjective",
+                "(gaming slang) Stands for 'Overpowered'—describing a character, weapon, or strategy that is unfairly strong and unbalances a game.",
+                ["Players begged the developers to nerf the new shotgun because it was way too OP."],
+                ["overpowered", "broken", "imbalanced"],
+                ["underpowered", "nerfed"],
+            ),
+        ],
+        "related": ["OC", "repost", "subreddit", "nerf", "buff"],
+    },
+    {
+        "word": "OC",
+        "phonetic": "OH-SEE",
+        "ipa": "/ˌoʊˈsiː/",
+        "senses": [
+            (
+                "noun",
+                "(internet / Reddit) Stands for 'Original Content' (work created by the poster themselves rather than reposted) or 'Original Character' (a fan-created fictional character).",
+                ["The subreddit tags homemade artwork with [OC] to reward creators over repost bots."],
+                ["original content", "original work"],
+                ["repost"],
+            ),
+        ],
+        "related": ["OP", "repost", "karma farming", "fanfic"],
+    },
+    {
+        "word": "FTFY",
+        "phonetic": "EF-tee-ef-WY",
+        "ipa": "/ˌɛf.tiː.ɛfˈwaɪ/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Fixed That For You'—used online, usually playfully or sarcastically, after editing a quote from another user's comment.",
+                ["'I only spent ten minutes scrolling' — 'I only spent two hours scrolling.' FTFY."],
+                ["corrected"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "IMO", "YMMV"],
+    },
+    {
+        "word": "YMMV",
+        "phonetic": "WY-em-em-VEE",
+        "ipa": "/ˌwaɪ.ɛm.ɛmˈviː/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Your Mileage May Vary'—a caveat indicating that another person's experience or results may differ from the speaker's.",
+                ["That cold-brew ratio tastes perfect to me, though YMMV depending on how dark the roast is."],
+                ["results may vary"],
+                [],
+            ),
+        ],
+        "related": ["IMO", "FWIW", "AFAIK"],
+    },
+    {
+        "word": "IMO",
+        "phonetic": "EYE-em-OH",
+        "ipa": "/ˌaɪ.ɛmˈoʊ/",
+        "aliases": ["IMHO"],
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'In My Opinion' (or IMHO: 'In My Humble/Honest Opinion')—used to signal a personal viewpoint in online discussion.",
+                ["IMO, the original 1993 film holds up much better than the remake."],
+                ["in my view", "personally"],
+                [],
+            ),
+        ],
+        "related": ["TBH", "FWIW", "YMMV", "hot take"],
+    },
+    {
+        "word": "IIRC",
+        "phonetic": "EYE-eye-ahr-SEE",
+        "ipa": "/ˌaɪ.aɪ.ɑːrˈsiː/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'If I Recall Correctly' (or 'If I Remember Correctly')—used online when citing a fact from memory.",
+                ["IIRC, the bridge was originally painted gray before they chose international orange."],
+                ["if memory serves"],
+                [],
+            ),
+        ],
+        "related": ["AFAIK", "FWIW", "IMO"],
+    },
+    {
+        "word": "AFAIK",
+        "phonetic": "AY-ef-ay-eye-KAY",
+        "ipa": "/ˌeɪ.ɛf.eɪ.aɪˈkeɪ/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'As Far As I Know'—used to qualify a statement with the limits of one's current knowledge.",
+                ["AFAIK, the offline version doesn't require creating an account at all."],
+                ["to my knowledge"],
+                [],
+            ),
+        ],
+        "related": ["IIRC", "FWIW", "YMMV"],
+    },
+    {
+        "word": "FWIW",
+        "phonetic": "EF-dub-uhl-yoo-eye-DUB-uhl-yoo",
+        "ipa": "/ˌɛf.dʌb.əl.juː.aɪˈdʌb.əl.juː/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'For What It's Worth'—used to offer a modest piece of advice, context, or personal experience without insisting it is definitive.",
+                ["FWIW, switching to a firmer pillow cleared up my neck stiffness within a week."],
+                ["for what it is worth"],
+                [],
+            ),
+        ],
+        "related": ["IMO", "YMMV", "AFAIK"],
+    },
+    {
+        "word": "IANAL",
+        "phonetic": "EYE-ay-en-ay-EL",
+        "ipa": "/ˌaɪ.eɪ.ɛn.eɪˈɛl/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'I Am Not A Lawyer'—a forum disclaimer used before offering informal commentary on legal topics.",
+                ["IANAL, so definitely have a real tenant attorney look over that lease clause."],
+                ["not legal advice"],
+                [],
+            ),
+        ],
+        "related": ["YMMV", "subreddit"],
+    },
+    {
+        "word": "ICYMI",
+        "phonetic": "EYE-see-wy-em-EYE",
+        "ipa": "/ˌaɪ.siː.waɪ.ɛmˈaɪ/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'In Case You Missed It'—used when resharing noteworthy news, updates, or earlier posts.",
+                ["ICYMI, the observatory is hosting a free stargazing night this Saturday."],
+                ["for anyone who missed it"],
+                [],
+            ),
+        ],
+        "related": ["TL;DR", "repost"],
+    },
+    {
+        "word": "NSFW",
+        "phonetic": "EN-es-ef-DUB-uhl-yoo",
+        "ipa": "/ˌɛn.ɛs.ɛfˈdʌb.əl.juː/",
+        "senses": [
+            (
+                "adjective",
+                "Stands for 'Not Safe For Work'—a content tag warning that a link, image, or thread contains explicit, graphic, or mature material inappropriate for viewing in a workplace or public setting.",
+                ["The subreddit automatically blurs thumbnails on any post marked NSFW."],
+                ["adult", "explicit", "mature"],
+                ["SFW"],
+            ),
+        ],
+        "related": ["SFW", "NSFL", "spoiler", "subreddit"],
+    },
+    {
+        "word": "SFW",
+        "phonetic": "ES-ef-DUB-uhl-yoo",
+        "ipa": "/ˌɛs.ɛfˈdʌb.əl.juː/",
+        "senses": [
+            (
+                "adjective",
+                "Stands for 'Safe For Work'—describing online content that is clean and appropriate to view in a workplace or public environment.",
+                ["Don't worry, the link is completely SFW—it's just a funny cat comic."],
+                ["family-friendly", "clean", "appropriate"],
+                ["NSFW", "NSFL"],
+            ),
+        ],
+        "related": ["NSFW", "NSFL"],
+    },
+    {
+        "word": "NSFL",
+        "phonetic": "EN-es-ef-EL",
+        "ipa": "/ˌɛn.ɛs.ɛfˈɛl/",
+        "senses": [
+            (
+                "adjective",
+                "Stands for 'Not Safe For Life'—a stronger warning than NSFW indicating deeply disturbing, gruesome, or psychologically distressing imagery or descriptions.",
+                ["Seeing the NSFL tag was enough to make him skip clicking that thread."],
+                ["graphic", "disturbing", "gruesome"],
+                ["SFW"],
+            ),
+        ],
+        "related": ["NSFW", "SFW"],
+    },
+    {
+        "word": "SMH",
+        "phonetic": "ES-em-AYCH",
+        "ipa": "/ˌɛs.ɛmˈeɪtʃ/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Shaking My Head'—used in text and social media to express disbelief, disappointment, or exasperation.",
+                ["He forgot to save his presentation for the third time this week—smh."],
+                ["unbelievable", "disappointed"],
+                [],
+            ),
+        ],
+        "related": ["TBH", "NGL", "cringe"],
+    },
+    {
+        "word": "TBH",
+        "phonetic": "TEE-bee-AYCH",
+        "ipa": "/ˌtiː.biːˈeɪtʃ/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'To Be Honest'—used informally to introduce a candid admission or blunt opinion.",
+                ["TBH, I'd much rather stay home and cook than fight downtown traffic tonight."],
+                ["honestly", "candidly", "NGL"],
+                [],
+            ),
+        ],
+        "related": ["NGL", "IMO"],
+    },
+    {
+        "word": "NGL",
+        "phonetic": "EN-jee-EL",
+        "ipa": "/ˌɛn.dʒiːˈɛl/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Not Gonna Lie'—used informally to emphasize honesty, especially when admitting something surprising or reluctant.",
+                ["NGL, I doubted the recipe at first, but that soup turned out amazing."],
+                ["honestly", "TBH", "frankly"],
+                [],
+            ),
+        ],
+        "related": ["TBH", "no cap", "IMO"],
+    },
+    {
+        "word": "IYKYK",
+        "phonetic": "EYE-wy-kay-wy-KAY",
+        "ipa": "/ˌaɪ.waɪ.keɪ.waɪˈkeɪ/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'If You Know, You Know'—used to signal an inside joke, niche cultural reference, or shared experience understood only by people familiar with the context.",
+                ["Never open the unmarked gray door behind the espresso bar—IYKYK."],
+                ["inside joke", "in-group reference"],
+                [],
+            ),
+        ],
+        "related": ["shibboleth", "lore", "meme"],
+    },
+    {
+        "word": "FOMO",
+        "phonetic": "FOH-moh",
+        "ipa": "/ˈfoʊ.moʊ/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "Acronym for 'Fear Of Missing Out'—the uneasy anxiety that other people are enjoying more exciting experiences, events, or opportunities while you are absent.",
+                ["Checking vacation photos on Friday night triggered a sudden spike of FOMO."],
+                ["anxiety", "envy", "restlessness"],
+                ["JOMO", "contentment"],
+            ),
+        ],
+        "related": ["JOMO", "doomscrolling", "YOLO"],
+    },
+    {
+        "word": "JOMO",
+        "phonetic": "JOH-moh",
+        "ipa": "/ˈdʒoʊ.moʊ/",
+        "senses": [
+            (
+                "noun",
+                "Acronym for 'Joy Of Missing Out'—the calm pleasure and relief of intentionally opting out of busy social plans or online hype to enjoy quiet time on your own terms.",
+                ["Declining the noisy party to read on the couch felt like pure JOMO."],
+                ["contentment", "relief", "hygge"],
+                ["FOMO"],
+            ),
+        ],
+        "related": ["FOMO", "hygge", "niksen"],
+    },
+    {
+        "word": "YOLO",
+        "phonetic": "YOH-loh",
+        "ipa": "/ˈjoʊ.loʊ/",
+        "senses": [
+            (
+                "interjection",
+                "Acronym for 'You Only Live Once'—used playfully to justify a spontaneous, daring, or indulgent decision.",
+                ["She booked the last-minute train ticket to the coast with a laugh and a quick 'YOLO!'"],
+                ["carpe diem", "seize the day"],
+                ["caution"],
+            ),
+        ],
+        "related": ["FOMO", "carpe diem"],
+    },
+    {
+        "word": "GOAT",
+        "phonetic": "GOHT",
+        "ipa": "/ɡoʊt/",
+        "senses": [
+            (
+                "noun",
+                "(slang acronym) 'Greatest Of All Time'—someone or something widely regarded as the supreme, unmatched pinnacle in a sport, art form, or field.",
+                ["After winning her twenty-third major title, fans universally hailed her as the GOAT."],
+                ["legend", "champion", "paragon", "icon"],
+                ["amateur", "noob"],
+            ),
+        ],
+        "related": ["based", "aura"],
+    },
+    {
+        "word": "repost",
+        "phonetic": "REE-pohst",
+        "ipa": "/ˈriː.poʊst/",
+        "senses": [
+            (
+                "noun",
+                "Content—such as a meme, photo, or link—that has already been submitted previously to a forum or social feed and is shared again, often without crediting the original creator.",
+                ["The top comment immediately called it out as a repost from three weeks ago."],
+                ["duplicate", "reshare"],
+                ["OC"],
+            ),
+            (
+                "verb",
+                "To share or submit previously posted content again on a website or social platform.",
+                ["Feel free to repost the announcement to the neighborhood group."],
+                ["reshare", "crosspost"],
+                [],
+            ),
+        ],
+        "related": ["crosspost", "OC", "karma farming", "necropost"],
+    },
+    {
+        "word": "crosspost",
+        "phonetic": "KRAWS-pohst",
+        "ipa": "/ˈkrɔːs.poʊst/",
+        "senses": [
+            (
+                "verb",
+                "To share the same post across multiple related subreddits, forums, or platforms, typically linking back to the original submission.",
+                ["She crossposted her woodcarving tutorial to both r/woodworking and r/DIY."],
+                ["syndicate", "reshare"],
+                [],
+            ),
+            (
+                "noun",
+                "A post shared from one community or subreddit into another.",
+                ["The crosspost brought hundreds of helpful new replies from electricians."],
+                ["linked share"],
+                [],
+            ),
+        ],
+        "related": ["repost", "subreddit", "OP"],
+    },
+    {
+        "word": "necropost",
+        "phonetic": "NEK-roh-pohst",
+        "ipa": "/ˈnɛk.roʊ.poʊst/",
+        "aliases": ["necroposting", "necrobump"],
+        "senses": [
+            (
+                "verb",
+                "To reply to a very old, long-inactive forum thread, unexpectedly reviving it to the top of the discussion board.",
+                ["Sorry to necropost on a six-year-old thread, but I finally found the exact fix for this error!"],
+                ["revive", "bump"],
+                [],
+            ),
+        ],
+        "related": ["repost", "megathread", "lurker"],
+    },
+    {
+        "word": "shitpost",
+        "phonetic": "SHIT-pohst",
+        "ipa": "/ˈʃɪt.poʊst/",
+        "aliases": ["shitposting"],
+        "senses": [
+            (
+                "noun",
+                "(internet slang) An intentionally absurd, ironic, low-effort, or surreal post or meme created primarily for absurdist humor or to derail serious online discussions.",
+                ["Half the fan subreddit during the off-season is pure, glorious shitposts."],
+                ["meme", "gag post", "absurdism"],
+                ["deep dive", "effortpost"],
+            ),
+            (
+                "verb",
+                "To post deliberately absurd, ironic, or low-effort jokes online.",
+                ["They spent Friday evening shitposting in the group chat about fictional movie sequels."],
+                ["troll", "banter"],
+                [],
+            ),
+        ],
+        "related": ["copypasta", "meme", "troll", "subreddit"],
+    },
+    {
+        "word": "copypasta",
+        "phonetic": "kop-ee-PAS-tuh",
+        "ipa": "/ˌkɒp.iˈpæs.tə/",
+        "senses": [
+            (
+                "noun",
+                "A block of humorous, dramatic, or absurd text repeatedly copied and pasted by internet users across forums, Reddit threads, and social media, often with playful variations.",
+                ["What began as an earnest rant about grilled cheese sandwiches became one of Reddit's most famous copypastas."],
+                ["viral text", "text meme"],
+                ["OC"],
+            ),
+        ],
+        "related": ["shitpost", "meme", "rickroll", "subreddit"],
+    },
+    {
+        "word": "megathread",
+        "phonetic": "MEG-uh-thred",
+        "ipa": "/ˈmɛɡ.ə.θrɛd/",
+        "senses": [
+            (
+                "noun",
+                "A single, large consolidated discussion thread—often pinned by moderators—created to gather all posts and comments about a major breaking event or recurring topic in one place.",
+                ["Moderators opened a live eclipse megathread so individual sky photos wouldn't flood the front page."],
+                ["master thread", "hub thread"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "mod", "stickied", "AMA"],
+    },
+    {
+        "word": "flair",
+        "phonetic": "FLAIR",
+        "ipa": "/flɛər/",
+        "senses": [
+            (
+                "noun",
+                "(Reddit / forums) A customizable label, badge, or tag displayed next to a username or post title to identify a category, role, or inside joke within a community.",
+                ["Posts in the hardware subreddit require a flair such as 'Troubleshooting' or 'Build Complete'."],
+                ["tag", "badge", "label"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "mod", "megathread"],
+    },
+    {
+        "word": "throwaway",
+        "phonetic": "THROH-uh-way",
+        "ipa": "/ˈθroʊ.ə.weɪ/",
+        "senses": [
+            (
+                "noun",
+                "(Reddit / internet) A temporary, anonymous user account created solely to post a sensitive, personal, or embarrassing question without linking it to one's main online identity.",
+                ["She used a throwaway to ask for salary negotiation advice because her coworkers knew her real username."],
+                ["burner account", "alt account"],
+                [],
+            ),
+        ],
+        "related": ["AITA", "TIFU", "sockpuppet", "doxxing"],
+    },
+    {
+        "word": "lurker",
+        "phonetic": "LUR-ker",
+        "ipa": "/ˈlɜːr.kər/",
+        "senses": [
+            (
+                "noun",
+                "A member of an online community, forum, or chat who regularly reads posts and follows discussions without publicly commenting or submitting content.",
+                ["After five years as a silent lurker, he finally created an account to answer a question about vintage bicycles."],
+                ["observer", "silent reader", "bystander"],
+                ["poster", "OP", "reply guy"],
+            ),
+        ],
+        "related": ["subreddit", "OP", "orbiting"],
+    },
+    {
+        "word": "shadowban",
+        "phonetic": "SHAD-oh-ban",
+        "ipa": "/ˈʃæd.oʊ.bæn/",
+        "aliases": ["shadowbanned", "shadowbanning"],
+        "senses": [
+            (
+                "verb",
+                "To secretly block or hide a user's posts, comments, or visibility on a social platform without notifying them, so their content still appears normal to themselves while remaining invisible to others.",
+                ["Spam bots are frequently shadowbanned so their operators don't immediately realize they need a new account."],
+                ["ghost-ban", "stealth-mute", "suppress"],
+                ["unban", "boost"],
+            ),
+            (
+                "noun",
+                "A covert restriction that hides a user's activity from the rest of an online community without informing the user.",
+                ["After getting zero replies for a week, he wondered if his account had been hit with a shadowban."],
+                ["stealth ban", "ghost ban"],
+                [],
+            ),
+        ],
+        "related": ["mod", "automod", "brigading", "subreddit"],
+    },
+    {
+        "word": "brigading",
+        "phonetic": "brih-GAY-ding",
+        "ipa": "/brɪˈɡeɪ.dɪŋ/",
+        "aliases": ["brigade"],
+        "senses": [
+            (
+                "noun",
+                "A coordinated effort by an outside group of internet users to flood a subreddit, thread, review page, or poll with mass downvotes, comments, or reports to manipulate outcomes or harass participants.",
+                ["Linking directly to ongoing debates in other communities is restricted to prevent brigading."],
+                ["review bombing", "raiding", "dogpiling"],
+                [],
+            ),
+        ],
+        "related": ["downvote", "astroturfing", "mod", "shadowban"],
+    },
+    {
+        "word": "astroturfing",
+        "phonetic": "AS-troh-tur-fing",
+        "ipa": "/ˈæs.troʊ.tɜːr.fɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The deceptive practice of disguising a coordinated corporate, political, or paid marketing campaign as spontaneous grassroots public enthusiasm—often using fake accounts online.",
+                ["Dozens of brand-new accounts praising the same overpriced gadget on day one looked like obvious astroturfing."],
+                ["fake grassroots", "shilling", "manufactured consensus"],
+                ["grassroots", "organic"],
+            ),
+        ],
+        "related": ["sockpuppet", "brigading", "bot"],
+    },
+    {
+        "word": "mod",
+        "phonetic": "MOD",
+        "ipa": "/mɒd/",
+        "senses": [
+            (
+                "noun",
+                "(internet) Short for 'moderator'—a volunteer or appointed user who enforces community rules, removes spam, and manages discussions on a subreddit, forum, or Discord server.",
+                ["The mods locked the thread after the comments spiraled off topic."],
+                ["moderator", "admin"],
+                [],
+            ),
+            (
+                "noun",
+                "(gaming) Short for 'modification'—a user-created add-on or alteration that changes a video game's visuals, mechanics, or content.",
+                ["Installing a community weather mod made the ten-year-old RPG look brand new."],
+                ["modification", "plugin", "add-on"],
+                [],
+            ),
+        ],
+        "related": ["automod", "subreddit", "stickied", "megathread"],
+    },
+    {
+        "word": "automod",
+        "phonetic": "AW-toh-mod",
+        "ipa": "/ˈɔː.toʊ.mɒd/",
+        "senses": [
+            (
+                "noun",
+                "Short for 'AutoModerator'—an automated bot configured by subreddit or forum moderators to filter spam, enforce formatting rules, and post pinned reminders.",
+                ["Automod immediately replied with a link to the community FAQ."],
+                ["moderation bot"],
+                [],
+            ),
+        ],
+        "related": ["mod", "subreddit", "bot", "stickied"],
+    },
+    {
+        "word": "stickied",
+        "phonetic": "STIK-eed",
+        "ipa": "/ˈstɪk.id/",
+        "senses": [
+            (
+                "adjective",
+                "(forums / Reddit) Pinned permanently to the top of a subreddit, forum board, or comment thread by moderators so every visitor sees it first.",
+                ["Check the stickied post at the top of the page before asking common troubleshooting questions."],
+                ["pinned", "featured"],
+                ["buried"],
+            ),
+        ],
+        "related": ["megathread", "mod", "subreddit"],
+    },
+    {
+        "word": "rickroll",
+        "phonetic": "RIK-rohl",
+        "ipa": "/ˈrɪk.roʊl/",
+        "aliases": ["rickrolling", "rickrolled"],
+        "senses": [
+            (
+                "verb",
+                "To play a classic internet prank by tricking someone into clicking a disguised hyperlink that unexpectedly leads to the music video for Rick Astley's 1987 hit 'Never Gonna Give You Up'.",
+                ["Half the thread fell for the fake 'leaked trailer' link and got rickrolled."],
+                ["bait-and-switch", "prank"],
+                [],
+            ),
+            (
+                "noun",
+                "An instance of tricking someone into opening Rick Astley's 'Never Gonna Give You Up'.",
+                ["A well-timed rickroll remains one of the internet's most enduring harmless pranks."],
+                ["internet prank", "bait"],
+                [],
+            ),
+        ],
+        "related": ["meme", "copypasta", "clickbait"],
+    },
+    {
+        "word": "banana for scale",
+        "phonetic": "buh-NAN-uh fawr SKAYL",
+        "ipa": "/bəˈnæn.ə fɔːr skeɪl/",
+        "senses": [
+            (
+                "phrase",
+                "A long-running Reddit and internet meme of placing an ordinary banana next to an object in a photograph as a humorous, universally recognized unit of size comparison.",
+                ["He photographed the giant heirloom pumpkin next to a banana for scale."],
+                ["size reference"],
+                [],
+            ),
+        ],
+        "related": ["subreddit", "meme", "redditor"],
+    },
+    {
+        "word": "echo chamber",
+        "phonetic": "EK-oh CHAYM-ber",
+        "ipa": "/ˈɛk.oʊ ˌtʃeɪm.bər/",
+        "senses": [
+            (
+                "noun",
+                "A social or digital environment in which participants only encounter opinions, news, and beliefs that reinforce their own, insulating them from dissent or alternative perspectives.",
+                ["Reading sources outside your usual feeds helps keep you from drifting into an ideological echo chamber."],
+                ["filter bubble", "insularity", "silo"],
+                ["open forum", "pluralism"],
+            ),
+        ],
+        "related": ["filter bubble", "confirmation bias", "circlejerk", "hive mind"],
+    },
+    {
+        "word": "filter bubble",
+        "phonetic": "FIL-ter BUHB-uhl",
+        "ipa": "/ˈfɪl.tər ˌbʌb.əl/",
+        "senses": [
+            (
+                "noun",
+                "A state of intellectual isolation created when recommendation algorithms selectively show users content predicted to match their past clicks and preferences.",
+                ["Because of the search engine's filter bubble, two people typing the same query saw completely different headlines."],
+                ["echo chamber", "algorithmic silo"],
+                [],
+            ),
+        ],
+        "related": ["echo chamber", "confirmation bias"],
+    },
+    {
+        "word": "rabbit hole",
+        "phonetic": "RAB-it HOHL",
+        "ipa": "/ˈræb.ɪt hoʊl/",
+        "senses": [
+            (
+                "noun",
+                "A bizarre, absorbing, or endlessly branching chain of linked topics, articles, or videos that pulls a curious person much deeper and longer than they intended.",
+                ["Looking up one Roman coin sent him down a three-hour Wikipedia rabbit hole about ancient trade routes."],
+                ["deep dive", "detour", "tangent", "labyrinth"],
+                [],
+            ),
+        ],
+        "related": ["deep dive", "hyperfixation", "doomscrolling"],
+    },
+    {
+        "word": "sockpuppet",
+        "phonetic": "SOK-puhp-it",
+        "ipa": "/ˈsɒk.pʌp.ɪt/",
+        "aliases": ["sock puppet"],
+        "senses": [
+            (
+                "noun",
+                "A fake secondary online identity operated by someone to secretly praise themselves, bolster their own argument, or evade a ban while pretending to be an independent third party.",
+                ["The author got caught using a sockpuppet account to leave five-star reviews on his own book."],
+                ["shill account", "fake persona", "alt"],
+                [],
+            ),
+        ],
+        "related": ["astroturfing", "throwaway", "catfish", "troll"],
+    },
+    {
+        "word": "sealioning",
+        "phonetic": "SEE-ly-uh-ning",
+        "ipa": "/ˈsiː.laɪ.ə.nɪŋ/",
+        "aliases": ["sea lioning"],
+        "senses": [
+            (
+                "noun",
+                "A bad-faith trolling tactic of relentlessly interrupting someone with feigned politeness and endless demands for 'evidence' or 'civil debate' in order to exhaust or provoke them.",
+                ["She recognized the sealioning immediately and muted the thread instead of spending hours citing basic facts."],
+                ["bad-faith questioning", "concern trolling"],
+                ["good-faith debate"],
+            ),
+        ],
+        "related": ["troll", "whataboutism", "strawman", "gish gallop"],
+    },
+    {
+        "word": "whataboutism",
+        "phonetic": "wut-uh-BOW-tiz-uhm",
+        "ipa": "/ˌwɒt.əˈbaʊ.tɪz.əm/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "The rhetorical deflection of responding to an accusation or criticism by pointing to an unrelated fault or hypocrisy of someone else ('What about X?') rather than addressing the issue at hand.",
+                ["Answering questions about delayed trains by bringing up highway tolls is textbook whataboutism."],
+                ["tu quoque", "deflection", "red herring"],
+                ["accountability", "direct answer"],
+            ),
+        ],
+        "related": ["strawman", "steelman", "DARVO", "sealioning"],
+    },
+    {
+        "word": "steelman",
+        "phonetic": "STEEL-man",
+        "ipa": "/ˈstiːl.mæn/",
+        "wotd": True,
+        "aliases": ["steelmanning", "steel man"],
+        "senses": [
+            (
+                "verb",
+                "To construct and engage with the strongest, most charitable, and most persuasive version of an opponent's argument—the exact opposite of attacking a strawman.",
+                ["Before critiquing the proposal, she took two minutes to steelman why its supporters favored it."],
+                ["charitably frame", "strengthen"],
+                ["strawman", "caricature"],
+            ),
+            (
+                "noun",
+                "The strongest possible formulation of an opposing viewpoint.",
+                ["A good debate begins by stating a steelman of the other side that your opponent agrees with."],
+                ["best-case argument"],
+                ["strawman"],
+            ),
+        ],
+        "related": ["strawman", "CMV", "whataboutism"],
+    },
+    {
+        "word": "gish gallop",
+        "phonetic": "GISH GAL-uhp",
+        "ipa": "/ˈɡɪʃ ˌɡæl.əp/",
+        "senses": [
+            (
+                "noun",
+                "A dishonest debating tactic of overwhelming an opponent with a rapid barrage of dubious claims, half-truths, and specious arguments faster than they can possibly be fact-checked or refuted.",
+                ["Rather than chase every claim in his gish gallop, the moderator held him to answering one point at a time."],
+                ["argument flooding", "filibuster"],
+                ["steelman", "concise argument"],
+            ),
+        ],
+        "related": ["Brandolini's law", "strawman", "sealioning", "whataboutism"],
+    },
+    {
+        "word": "moving the goalposts",
+        "phonetic": "MOO-ving thuh GOHL-pohsts",
+        "ipa": "/ˌmuː.vɪŋ ðə ˈɡoʊl.poʊsts/",
+        "senses": [
+            (
+                "phrase",
+                "Unfairly changing the criteria, rules, or required standard of proof mid-argument after an opponent has already met the original demand.",
+                ["First he asked for one peer-reviewed study, then he demanded ten—textbook moving the goalposts."],
+                ["shifting standards", "bad-faith debating"],
+                ["consistency"],
+            ),
+        ],
+        "related": ["strawman", "whataboutism", "sealioning"],
+    },
+    {
+        "word": "Overton window",
+        "phonetic": "OH-ver-tuhn WIN-doh",
+        "ipa": "/ˈoʊ.vər.tən ˈwɪn.doʊ/",
+        "senses": [
+            (
+                "noun",
+                "The range of policies, ideas, or opinions considered politically acceptable and mainstream by the general public at a given moment in time.",
+                ["Remote work shifted rapidly into the center of the Overton window after 2020."],
+                ["mainstream consensus", "acceptable discourse"],
+                ["fringe"],
+            ),
+        ],
+        "related": ["zeitgeist", "echo chamber"],
+    },
+    {
+        "word": "Streisand effect",
+        "phonetic": "STRY-sand ih-FEKT",
+        "ipa": "/ˈstraɪ.sænd ɪˈfɛkt/",
+        "senses": [
+            (
+                "noun",
+                "The unintended consequence in which attempting to hide, censor, or suppress a piece of information draws vastly more public attention to it than if it had been left alone.",
+                ["Suing a tiny blog over an unflattering review triggered the Streisand effect and put the story on national news."],
+                ["backfire", "unintended publicity"],
+                [],
+            ),
+        ],
+        "related": ["viral", "brigading"],
+    },
+    {
+        "word": "Poe's law",
+        "phonetic": "POHZ LAW",
+        "ipa": "/ˈpoʊz lɔː/",
+        "senses": [
+            (
+                "noun",
+                "An internet adage stating that without a clear indicator of the author's intent (such as '/s'), it is impossible to create a parody of extreme views that someone won't mistake for the real thing.",
+                ["The satirical tweet sounded so plausible that half the replies fell victim to Poe's law."],
+                ["satire ambiguity"],
+                [],
+            ),
+        ],
+        "related": ["Godwin's law", "Cunningham's law", "Hanlon's razor"],
+    },
+    {
+        "word": "Godwin's law",
+        "phonetic": "GOD-winz LAW",
+        "ipa": "/ˈɡɒd.wɪnz lɔː/",
+        "senses": [
+            (
+                "noun",
+                "An internet adage observing that as an online discussion grows longer, the probability of someone making an exaggerated comparison to Nazis or Hitler approaches one.",
+                ["It took only fourteen comments on a pizza recipe before Godwin's law kicked in."],
+                [],
+                [],
+            ),
+        ],
+        "related": ["Poe's law", "Cunningham's law", "flame war"],
+    },
+    {
+        "word": "Cunningham's law",
+        "phonetic": "KUHN-ing-hamz LAW",
+        "ipa": "/ˈkʌn.ɪŋ.hæmz lɔː/",
+        "senses": [
+            (
+                "noun",
+                "An internet adage stating that the fastest way to get the right answer online is not to ask a question, but to confidently post the wrong answer and wait to be corrected.",
+                ["Thanks to Cunningham's law, claiming the wrong Linux flag brought three thorough tutorials in two minutes."],
+                [],
+                [],
+            ),
+        ],
+        "related": ["Poe's law", "Hanlon's razor", "reply guy"],
+    },
+    {
+        "word": "Hanlon's razor",
+        "phonetic": "HAN-luhnz RAY-zer",
+        "ipa": "/ˈhæn.lənz ˈreɪ.zər/",
+        "senses": [
+            (
+                "noun",
+                "A rule of thumb advising: 'Never attribute to malice that which is adequately explained by stupidity, oversight, or simple carelessness.'",
+                ["Applying Hanlon's razor, the missing invoice was far more likely a clerical mistake than sabotage."],
+                ["charitable interpretation"],
+                ["paranoia"],
+            ),
+        ],
+        "related": ["Occam's razor", "Goodhart's law", "Brandolini's law"],
+    },
+    {
+        "word": "Occam's razor",
+        "phonetic": "OK-uhmz RAY-zer",
+        "ipa": "/ˈɒk.əmz ˈreɪ.zər/",
+        "senses": [
+            (
+                "noun",
+                "A problem-solving principle stating that among competing explanations that fit the evidence equally well, the simplest one requiring the fewest assumptions is usually best.",
+                ["By Occam's razor, a loose power cable is a much likelier culprit than a motherboard failure."],
+                ["parsimony", "simplicity principle"],
+                [],
+            ),
+        ],
+        "related": ["Hanlon's razor", "Goodhart's law"],
+    },
+    {
+        "word": "Goodhart's law",
+        "phonetic": "GOOD-hahrts LAW",
+        "ipa": "/ˈɡʊd.hɑːrts lɔː/",
+        "senses": [
+            (
+                "noun",
+                "An adage in economics and management stating that when a measure becomes a target, it ceases to be a good measure (because people optimize for the metric rather than the real goal).",
+                ["Rewarding engineers solely by lines of code written is a classic recipe for Goodhart's law."],
+                ["metric gaming"],
+                [],
+            ),
+        ],
+        "related": ["Hanlon's razor", "bikeshedding", "karma farming"],
+    },
+    {
+        "word": "Brandolini's law",
+        "phonetic": "bran-doh-LEE-neez LAW",
+        "ipa": "/ˌbræn.doʊˈliː.niz lɔː/",
+        "senses": [
+            (
+                "noun",
+                "Also called the bullshit asymmetry principle: the adage that the amount of energy needed to refute misinformation is an order of magnitude larger than what is needed to produce it.",
+                ["Fact-checkers spend all week fighting Brandolini's law against ten-second viral claims."],
+                ["bullshit asymmetry principle"],
+                [],
+            ),
+        ],
+        "related": ["gish gallop", "clickbait", "ragebait"],
+    },
+    {
+        "word": "bikeshedding",
+        "phonetic": "BYK-shed-ing",
+        "ipa": "/ˈbaɪk.ʃɛd.ɪŋ/",
+        "wotd": True,
+        "aliases": ["bike-shedding", "Parkinson's law of triviality"],
+        "senses": [
+            (
+                "noun",
+                "The tendency of groups to spend disproportionate time debating minor, trivial details (like the color of a bike shed) while glossing over complex, high-stakes decisions.",
+                ["After approving the database architecture in five minutes, the committee spent an hour bikeshedding over button shades."],
+                ["nitpicking", "triviality", "yak shaving"],
+                ["prioritization", "focus"],
+            ),
+        ],
+        "related": ["yak shaving", "Goodhart's law"],
+    },
+
+    # =========================================================================
+    # INTERNET, SOCIAL MEDIA, POP CULTURE & MODERN SLANG
+    # =========================================================================
+    {
+        "word": "enshittification",
+        "phonetic": "en-shit-ih-fih-KAY-shuhn",
+        "ipa": "/ɛnˌʃɪt.ɪ.fɪˈkeɪ.ʃən/",
+        "wotd": True,
+        "aliases": ["platform decay", "enshittify"],
+        "senses": [
+            (
+                "noun",
+                "Coined by Cory Doctorow: the predictable pattern of online platforms gradually degrading in quality—first attracting users with great value, then squeezing users to please advertisers and business customers, and finally squeezing everyone to maximize shareholder extraction.",
+                ["Cramming three unskippable ads before a twenty-second recipe clip felt like peak enshittification."],
+                ["platform decay", "degradation", "crapification"],
+                ["improvement", "refinement"],
+            ),
+        ],
+        "related": ["dark pattern", "paywall", "slop", "algorithmic feed"],
+    },
+    {
+        "word": "dark pattern",
+        "phonetic": "DAHRK PAT-ern",
+        "ipa": "/ˈdɑːrk ˌpæt.ərn/",
+        "senses": [
+            (
+                "noun",
+                "A deceptive user-interface design trick deliberately crafted to nudge or trap users into unintended actions—such as hiding the cancel-subscription button or pre-checking paid add-ons.",
+                ["Making signup take one tap while requiring a phone call to cancel is a notorious dark pattern."],
+                ["deceptive design", "roach motel"],
+                ["transparent design"],
+            ),
+        ],
+        "related": ["enshittification", "clickbait", "paywall"],
+    },
+    {
+        "word": "clickbait",
+        "phonetic": "KLIK-bayt",
+        "ipa": "/ˈklɪk.beɪt/",
+        "senses": [
+            (
+                "noun",
+                "Sensationalized, misleading, or curiosity-teasing headlines and thumbnails engineered primarily to lure users into clicking a link rather than accurately summarizing the content.",
+                ["The video titled 'This One Trick Changes Everything' turned out to be ten minutes of clickbait."],
+                ["linkbait", "sensationalism", "tease"],
+                ["straight reporting"],
+            ),
+        ],
+        "related": ["ragebait", "engagement bait", "viral"],
+    },
+    {
+        "word": "ragebait",
+        "phonetic": "RAYJ-bayt",
+        "ipa": "/ˈreɪdʒ.beɪt/",
+        "aliases": ["rage bait"],
+        "senses": [
+            (
+                "noun",
+                "Online content deliberately crafted to provoke outrage, indignation, or angry arguments in order to drive clicks, comments, and algorithmic reach.",
+                ["Don't leave an angry comment on that ridiculous cooking video—it's obvious ragebait."],
+                ["outrage bait", "trolling", "provocation"],
+                [],
+            ),
+        ],
+        "related": ["clickbait", "engagement bait", "troll", "karma farming"],
+    },
+    {
+        "word": "engagement bait",
+        "phonetic": "en-GAYJ-muhnt BAYT",
+        "ipa": "/ɪnˈɡeɪdʒ.mənt beɪt/",
+        "senses": [
+            (
+                "noun",
+                "Posts deliberately designed to solicit replies, likes, or shares—such as intentional typos, obvious trivia mistakes, or 'comment YES if you agree' prompts—to game social algorithms.",
+                ["Deliberately mispronouncing a famous actor's name in a short clip is classic engagement bait."],
+                ["clickbait", "ragebait", "karma farming"],
+                [],
+            ),
+        ],
+        "related": ["ragebait", "clickbait", "karma farming", "Cunningham's law"],
+    },
+    {
+        "word": "catfish",
+        "phonetic": "KAT-fish",
+        "ipa": "/ˈkæt.fɪʃ/",
+        "aliases": ["catfishing"],
+        "senses": [
+            (
+                "verb",
+                "(internet slang) To lure or deceive someone online—especially in a romantic context—by fabricating a false persona using stolen photos and invented biographical details.",
+                ["After refusing to video chat for six months, he admitted he had been catfishing her with a model's photos."],
+                ["impersonate", "deceive", "dupe"],
+                [],
+            ),
+            (
+                "noun",
+                "Someone who adopts a fabricated online identity to deceive others.",
+                ["A quick reverse image search immediately exposed the account as a catfish."],
+                ["impostor", "impersonator", "scammer"],
+                [],
+            ),
+        ],
+        "related": ["sockpuppet", "deepfake", "phishing"],
+    },
+    {
+        "word": "doxxing",
+        "phonetic": "DOK-sing",
+        "ipa": "/ˈdɒk.sɪŋ/",
+        "aliases": ["dox", "doxing", "doxxed"],
+        "senses": [
+            (
+                "noun",
+                "The malicious act of searching for and publicly publishing someone's private identifying information—such as their home address, workplace, or phone number—online without consent.",
+                ["Reddit enforces strict site-wide bans against doxxing private individuals."],
+                ["outing", "harassment", "exposing"],
+                ["anonymity", "privacy"],
+            ),
+        ],
+        "related": ["swatting", "throwaway", "brigading"],
+    },
+    {
+        "word": "swatting",
+        "phonetic": "SWOT-ing",
+        "ipa": "/ˈswɒt.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The dangerous criminal hoax of making a false emergency report to provoke an armed police or SWAT response at an unsuspecting target's home.",
+                ["High-profile streamers often guard their locations carefully to protect themselves from swatting."],
+                ["hoax call", "harassment"],
+                [],
+            ),
+        ],
+        "related": ["doxxing", "griefing"],
+    },
+    {
+        "word": "ratio",
+        "phonetic": "RAY-shee-oh",
+        "ipa": "/ˈreɪ.ʃi.oʊ/",
+        "aliases": ["ratioed"],
+        "senses": [
+            (
+                "verb",
+                "(social media slang) To outshine or refute someone's post by receiving dramatically more likes on a critical reply than the original post itself received.",
+                ["The official apology post got ruthlessly ratioed by a single two-word reply."],
+                ["outvote", "dunk on", "refute"],
+                [],
+            ),
+            (
+                "noun",
+                "(social media) A lopsided proportion of critical replies to likes on a post, signaling widespread backlash or ridicule.",
+                ["With 40 likes and 3,000 angry replies, that announcement was a historic ratio."],
+                ["backlash", "pile-on"],
+                [],
+            ),
+        ],
+        "related": ["upvote", "downvote", "hot take"],
+    },
+    {
+        "word": "stan",
+        "phonetic": "STAN",
+        "ipa": "/stæn/",
+        "senses": [
+            (
+                "noun",
+                "(slang) An intensely devoted, enthusiastic, or obsessive fan of a celebrity, musician, team, or franchise (originating from Eminem's 2000 song 'Stan').",
+                ["Pop stans had the entire album's hidden references decoded within an hour of release."],
+                ["superfan", "devotee", "fanatic"],
+                ["hater", "detractor"],
+            ),
+            (
+                "verb",
+                "(slang) To enthusiastically admire, support, or champion someone or something.",
+                ["Everyone in the group chat stans that indie game studio for never adding microtransactions."],
+                ["adore", "champion", "idolize"],
+                ["despise"],
+            ),
+        ],
+        "related": ["parasocial", "simp", "fandom", "lore"],
+    },
+    {
+        "word": "simp",
+        "phonetic": "SIMP",
+        "ipa": "/sɪmp/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) Someone who shows excessive, unreciprocated deference, flattery, or devotion toward someone they are infatuated with, often to a humiliating degree.",
+                ["His friends teased him for acting like a simp after he drove two hours to deliver iced coffee."],
+                ["sycophant", "fawner"],
+                [],
+            ),
+        ],
+        "related": ["stan", "parasocial", "limerence", "glazing"],
+    },
+    {
+        "word": "based",
+        "phonetic": "BAYST",
+        "ipa": "/beɪst/",
+        "senses": [
+            (
+                "adjective",
+                "(internet slang) Unapologetically true to oneself; admirably bold, grounded, or praiseworthy—especially for expressing a candid opinion regardless of trends.",
+                ["Refusing to pay for a subscription printer and buying a ten-year-old laser printer is honestly based."],
+                ["admirable", "grounded", "authentic", "respectable"],
+                ["cringe"],
+            ),
+        ],
+        "related": ["cringe", "hot take", "GOAT"],
+    },
+    {
+        "word": "cringe",
+        "phonetic": "KRINJ",
+        "ipa": "/krɪndʒ/",
+        "senses": [
+            (
+                "adjective",
+                "(slang) Awkwardly embarrassing, try-hard, or painfully lacking in self-awareness so as to cause secondhand embarrassment.",
+                ["Rewatching my middle-school vlogs was hilariously cringe."],
+                ["awkward", "embarrassing", "cheesy", "uncomfortable"],
+                ["based", "cool", "suave"],
+            ),
+        ],
+        "related": ["based", "ick", "fremdscham"],
+    },
+    {
+        "word": "sus",
+        "phonetic": "SUHS",
+        "ipa": "/sʌs/",
+        "senses": [
+            (
+                "adjective",
+                "(slang) Short for 'suspicious' or 'suspect'—appearing shady, untrustworthy, or questionable (popularized globally by the game Among Us).",
+                ["An email from 'your bank' with three typos and a random link looks pretty sus."],
+                ["suspicious", "shady", "fishy", "sketchy"],
+                ["legit", "trustworthy"],
+            ),
+        ],
+        "related": ["phishing", "red flag", "cap"],
+    },
+    {
+        "word": "rizz",
+        "phonetic": "RIZ",
+        "ipa": "/rɪz/",
+        "senses": [
+            (
+                "noun",
+                "(slang, clipped from 'charisma') Natural charm, effortless smoothness, or persuasive romantic appeal.",
+                ["He walked up with effortless rizz and had the entire table laughing within thirty seconds."],
+                ["charisma", "charm", "magnetism", "smoothness"],
+                ["awkwardness", "ick"],
+            ),
+        ],
+        "related": ["aura", "ick", "sprezzatura"],
+    },
+    {
+        "word": "delulu",
+        "phonetic": "dih-LOO-loo",
+        "ipa": "/dɪˈluː.luː/",
+        "senses": [
+            (
+                "adjective",
+                "(internet slang, short for 'delusional') Playfully or wildly unrealistic, overly optimistic, or out of touch with reality—often used humorously about crushes or ambitions.",
+                ["Thinking I can finish a 600-page novel before midnight is a little delulu, honestly."],
+                ["delusional", "unrealistic", "quixotic"],
+                ["realistic", "pragmatic"],
+            ),
+        ],
+        "related": ["copium", "hopium", "limerence"],
+    },
+    {
+        "word": "brainrot",
+        "phonetic": "BRAYN-rot",
+        "ipa": "/ˈbreɪn.rɒt/",
+        "aliases": ["brain rot"],
+        "senses": [
+            (
+                "noun",
+                "(internet slang) The perceived mental dulling or hyper-niche meme fixation caused by overconsuming repetitive, low-value short-form videos and chronically online content.",
+                ["Taking a long walk in the woods is the best antidote to an afternoon of short-video brainrot."],
+                ["mental fatigue", "slop", "overstimulation"],
+                ["clarity", "focus"],
+            ),
+        ],
+        "related": ["doomscrolling", "chronically online", "touch grass", "slop", "dopamine detox"],
+    },
+    {
+        "word": "NPC",
+        "phonetic": "EN-pee-SEE",
+        "ipa": "/ˌɛn.piːˈsiː/",
+        "senses": [
+            (
+                "noun",
+                "(gaming) Stands for 'Non-Player Character'—any character in a video game or tabletop RPG controlled by the computer or game master rather than a human player.",
+                ["The village blacksmith is a memorable NPC who gives players their first quest."],
+                ["background character", "bot"],
+                ["player character"],
+            ),
+            (
+                "noun",
+                "(internet slang) Used humorously or dismissively of someone perceived as repeating scripted talking points or acting passively on autopilot rather than thinking independently.",
+                ["Repeating the exact same weather small talk every morning made him joke that he felt like an NPC."],
+                ["conformist", "automaton"],
+                ["main character", "maverick"],
+            ),
+        ],
+        "related": ["main character", "normie", "lore"],
+    },
+    {
+        "word": "touch grass",
+        "phonetic": "TUHCH GRAS",
+        "ipa": "/ˌtʌtʃ ˈɡræs/",
+        "senses": [
+            (
+                "phrase",
+                "(internet slang) To log off, step outside into the real world, and reconnect with ordinary offline life—often told to someone getting overly worked up over trivial online drama.",
+                ["Anyone writing a ten-paragraph essay about a fictional TV couple's haircut needs to go touch grass."],
+                ["log off", "unplug", "get outside"],
+                ["doomscrolling"],
+            ),
+        ],
+        "related": ["chronically online", "brainrot", "shinrin-yoku", "dopamine detox"],
+    },
+    {
+        "word": "chronically online",
+        "phonetic": "KRON-ih-klee ON-lyn",
+        "ipa": "/ˈkrɒn.ɪ.kli ˌɒnˈlaɪn/",
+        "aliases": ["terminally online"],
+        "senses": [
+            (
+                "adjective",
+                "Spending so much time immersed in internet subcultures, memes, and social media discourse that one loses touch with how ordinary people offline think and speak.",
+                ["Explaining that meme to his parents reminded him how chronically online the joke really was."],
+                ["terminally online", "internet-brained"],
+                ["grounded"],
+            ),
+        ],
+        "related": ["touch grass", "brainrot", "doomscrolling", "IYKYK"],
+    },
+    {
+        "word": "vibe check",
+        "phonetic": "VYB CHEK",
+        "ipa": "/ˈvaɪb tʃɛk/",
+        "senses": [
+            (
+                "noun",
+                "(slang) A quick, intuitive assessment of a person's mood, trustworthiness, or the overall energy of a room or situation.",
+                ["The coffee shop passed the vibe check immediately with warm lighting and vinyl jazz playing."],
+                ["mood check", "gut check"],
+                [],
+            ),
+        ],
+        "related": ["aura", "green flag", "red flag"],
+    },
+    {
+        "word": "no cap",
+        "phonetic": "NOH KAP",
+        "ipa": "/ˌnoʊ ˈkæp/",
+        "senses": [
+            (
+                "phrase",
+                "(slang) 'No lie', 'for real', or 'genuinely'—used to emphasize that a statement is completely true and not exaggerated.",
+                ["That street-corner taco truck makes the best salsa in the city, no cap."],
+                ["for real", "genuinely", "honestly", "NGL"],
+                ["cap", "bluffing"],
+            ),
+        ],
+        "related": ["NGL", "TBH", "bussin", "slaps"],
+    },
+    {
+        "word": "bussin",
+        "phonetic": "BUHS-in",
+        "ipa": "/ˈbʌs.ɪn/",
+        "senses": [
+            (
+                "adjective",
+                "(slang) Extraordinarily delicious or impressively good—most commonly used to praise food.",
+                ["The homemade cinnamon rolls straight out of the oven were straight-up bussin."],
+                ["delicious", "amazing", "fire", "top-tier"],
+                ["mid", "bland"],
+            ),
+        ],
+        "related": ["slaps", "mid", "no cap"],
+    },
+    {
+        "word": "slaps",
+        "phonetic": "SLAPS",
+        "ipa": "/slæps/",
+        "senses": [
+            (
+                "verb",
+                "(slang) To be remarkably good, catchy, or impressive—originally used of music with a great beat, now applied broadly to food, art, or media.",
+                ["That 1980s synth soundtrack still slaps decades later."],
+                ["rocks", "excels", "shines"],
+                ["flops"],
+            ),
+        ],
+        "related": ["bussin", "mid", "GOAT"],
+    },
+    {
+        "word": "mid",
+        "phonetic": "MID",
+        "ipa": "/mɪd/",
+        "senses": [
+            (
+                "adjective",
+                "(slang) Mediocre, average, or underwhelming—failing to live up to the hype.",
+                ["Despite the huge marketing budget, most viewers thought the sequel was pretty mid."],
+                ["mediocre", "average", "lackluster", "underwhelming"],
+                ["peak", "bussin", "elite"],
+            ),
+        ],
+        "related": ["bussin", "slaps", "hot take"],
+    },
+    {
+        "word": "lowkey",
+        "phonetic": "LOH-KEE",
+        "ipa": "/ˌloʊˈkiː/",
+        "aliases": ["low-key"],
+        "senses": [
+            (
+                "adverb",
+                "(slang) Quietly, subtly, or somewhat—often used to admit a modest feeling or secret preference without making a big deal of it.",
+                ["I'm lowkey excited for the rainy weekend so I can finish my puzzle guilt-free."],
+                ["secretly", "subtly", "kind of", "quietly"],
+                ["highkey", "openly"],
+            ),
+            (
+                "adjective",
+                "Relaxed, understated, and free of fuss or pretension.",
+                ["They skipped the ballroom and threw a lowkey backyard dinner for twenty close friends."],
+                ["understated", "chill", "relaxed"],
+                ["extravagant", "flashy"],
+            ),
+        ],
+        "related": ["highkey", "NGL"],
+    },
+    {
+        "word": "highkey",
+        "phonetic": "HY-KEE",
+        "ipa": "/ˌhaɪˈkiː/",
+        "aliases": ["high-key"],
+        "senses": [
+            (
+                "adverb",
+                "(slang) Openly, intensely, or unmistakably—the emphatic opposite of lowkey.",
+                ["After one sip of the spiced chai, she was highkey obsessed with the café."],
+                ["openly", "totally", "unmistakably"],
+                ["lowkey", "subtly"],
+            ),
+        ],
+        "related": ["lowkey", "no cap"],
+    },
+    {
+        "word": "yeet",
+        "phonetic": "YEET",
+        "ipa": "/jiːt/",
+        "senses": [
+            (
+                "verb",
+                "(slang) To hurl, toss, or launch something with sudden, exuberant force (or figuratively, to discard something decisively).",
+                ["He crumpled the failed draft and yeeted it straight into the recycling bin across the room."],
+                ["hurl", "fling", "chuck", "launch"],
+                ["catch", "cradle"],
+            ),
+        ],
+        "related": ["meme", "viral"],
+    },
+    {
+        "word": "cooked",
+        "phonetic": "KOOKT",
+        "ipa": "/kʊkt/",
+        "senses": [
+            (
+                "adjective",
+                "(slang) Exhausted, doomed, out of luck, or beyond saving—such as facing an impossible deadline or a lost match.",
+                ["When he realized the exam covered chapters 1 through 12 instead of 1 through 4, he knew he was cooked."],
+                ["doomed", "exhausted", "finished", "toast"],
+                ["ready", "thriving"],
+            ),
+        ],
+        "related": ["burnout", "copium"],
+    },
+    {
+        "word": "aura",
+        "phonetic": "AWR-uh",
+        "ipa": "/ˈɔː.rə/",
+        "senses": [
+            (
+                "noun",
+                "(slang) Effortless coolness, poise, or impressive presence—often joked about in terms of gaining or losing 'aura points' after smooth or clumsy moments.",
+                ["Catching the falling glass one-handed without spilling a drop was instant plus-1,000 aura."],
+                ["poise", "charisma", "coolness", "rizz"],
+                ["cringe"],
+            ),
+        ],
+        "related": ["rizz", "cringe", "sprezzatura"],
+    },
+    {
+        "word": "glazing",
+        "phonetic": "GLAY-zing",
+        "ipa": "/ˈɡleɪ.zɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) Over-the-top, sycophantic praise or flattery of a celebrity, athlete, brand, or friend to an embarrassing degree.",
+                ["The podcast host's ten-minute monologue about the billionaire felt like shameless glazing."],
+                ["flattery", "sycophancy", "fawning", "brown-nosing"],
+                ["criticism", "shade"],
+            ),
+        ],
+        "related": ["simp", "stan", "sycophant"],
+    },
+    {
+        "word": "copium",
+        "phonetic": "KOH-pee-uhm",
+        "ipa": "/ˈkoʊ.pi.əm/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang, blend of 'cope' + 'opium') A humorous fictional drug said to be inhaled by people rationalizing a painful defeat, disappointment, or bad purchase with wishful excuses.",
+                ["Insisting the last-place team is 'just saving its energy for next season' is pure uncut copium."],
+                ["denial", "rationalization", "wishful thinking"],
+                ["realism", "acceptance"],
+            ),
+        ],
+        "related": ["hopium", "delulu", "doomer"],
+    },
+    {
+        "word": "hopium",
+        "phonetic": "HOH-pee-uhm",
+        "ipa": "/ˈhoʊ.pi.əm/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang, blend of 'hope' + 'opium') Irrational, intoxicating optimism or speculative excitement over an unlikely positive outcome.",
+                ["Fans inhaled heavy doses of hopium whenever a cryptic teaser hinted at Half-Life 3."],
+                ["wishful thinking", "blind optimism"],
+                ["doomer", "pessimism"],
+            ),
+        ],
+        "related": ["copium", "delulu", "doomer"],
+    },
+    {
+        "word": "doomer",
+        "phonetic": "DOO-mer",
+        "ipa": "/ˈduː.mər/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) Someone with a deeply bleak, fatalistic, or resigned outlook about the future of society, the economy, or the planet.",
+                ["Stepping away from sensational headlines helped him snap out of his late-night doomer mindset."],
+                ["fatalist", "pessimist", "cynic"],
+                ["optimist"],
+            ),
+        ],
+        "related": ["doomscrolling", "copium", "hopium", "solastalgia"],
+    },
+    {
+        "word": "lore",
+        "phonetic": "LAWR",
+        "ipa": "/lɔːr/",
+        "senses": [
+            (
+                "noun",
+                "(internet & fandom) The collected backstory, inside jokes, shared history, and narrative details behind a fictional universe, online community, or even a friend's personal life.",
+                ["Before watching the finale, she spent an hour catching up on the subreddit's lore."],
+                ["backstory", "mythology", "canon", "history"],
+                [],
+            ),
+        ],
+        "related": ["canon", "headcanon", "retcon", "deep dive"],
+    },
+    {
+        "word": "canon",
+        "phonetic": "KAN-uhn",
+        "ipa": "/ˈkæn.ən/",
+        "senses": [
+            (
+                "noun",
+                "(fandom / storytelling) The officially accepted events, characters, and facts that truly happened within a fictional series' continuity.",
+                ["The author confirmed in an interview that the short story prequel is official canon."],
+                ["official continuity", "lore"],
+                ["fanfic", "headcanon"],
+            ),
+        ],
+        "related": ["headcanon", "retcon", "lore", "plot armor"],
+    },
+    {
+        "word": "headcanon",
+        "phonetic": "HED-kan-uhn",
+        "ipa": "/ˈhɛd.kæn.ən/",
+        "senses": [
+            (
+                "noun",
+                "A fan's personal, unofficial interpretation or imagined backstory for a fictional character or world that isn't explicitly stated in the source material.",
+                ["My favorite headcanon is that the grumpy shopkeeper used to be a legendary adventurer."],
+                ["fan theory", "personal interpretation"],
+                ["canon"],
+            ),
+        ],
+        "related": ["canon", "lore", "fanfic", "shipping"],
+    },
+    {
+        "word": "retcon",
+        "phonetic": "RET-kon",
+        "ipa": "/ˈrɛt.kɒn/",
+        "aliases": ["retconned", "retconning"],
+        "senses": [
+            (
+                "noun",
+                "Short for 'retroactive continuity'—a later revision in a story, series, or franchise that alters, reinterprets, or contradicts previously established facts.",
+                ["Bringing the villain back to life via a secret twin was a clumsy retcon."],
+                ["revision", "rewrite", "continuity change"],
+                ["canon"],
+            ),
+            (
+                "verb",
+                "To retroactively alter or rewrite previously established continuity in a fictional work (or jokingly, in real-life history).",
+                ["The third movie retconned the hero's entire childhood origin story."],
+                ["rewrite", "revise"],
+                [],
+            ),
+        ],
+        "related": ["canon", "plot armor", "lore"],
+    },
+    {
+        "word": "plot armor",
+        "phonetic": "PLOT AHR-mer",
+        "ipa": "/ˈplɒt ˌɑːr.mər/",
+        "senses": [
+            (
+                "noun",
+                "A storytelling trope in which a main character repeatedly survives impossible danger solely because the plot requires them to stay alive.",
+                ["Walking away unscathed from three consecutive explosions was the thickest plot armor in cinema."],
+                ["narrative invincibility"],
+                [],
+            ),
+        ],
+        "related": ["main character", "retcon", "canon"],
+    },
+    {
+        "word": "shipping",
+        "phonetic": "SHIP-ing",
+        "ipa": "/ˈʃɪp.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(fandom slang, from 'relationship') The enthusiasm of fans for imagining, rooting for, or creating fanworks about a romantic pairing between two fictional characters.",
+                ["Half the show's online fandom spent seasons debating their favorite shipping pairs."],
+                ["pairing", "fandom romance"],
+                [],
+            ),
+        ],
+        "related": ["OTP", "fanfic", "headcanon", "canon"],
+    },
+    {
+        "word": "OTP",
+        "phonetic": "OH-tee-PEE",
+        "ipa": "/ˌoʊ.tiːˈpiː/",
+        "senses": [
+            (
+                "noun",
+                "(fandom) Stands for 'One True Pairing'—a fan's absolute favorite romantic couple in a book, show, or movie.",
+                ["Elizabeth Bennet and Mr. Darcy remain the literary OTP for generations of readers."],
+                ["favorite couple", "ideal pairing"],
+                [],
+            ),
+            (
+                "noun",
+                "(tech / security) Stands for 'One-Time Password'—a temporary single-use verification code used for secure login.",
+                ["Enter the six-digit OTP from your authenticator app to finish signing in."],
+                ["verification code", "passcode"],
+                [],
+            ),
+        ],
+        "related": ["shipping", "fanfic", "two-factor authentication"],
+    },
+    {
+        "word": "fanfic",
+        "phonetic": "FAN-fik",
+        "ipa": "/ˈfæn.fɪk/",
+        "aliases": ["fanfiction", "fan fiction"],
+        "senses": [
+            (
+                "noun",
+                "Unofficial fictional stories written by fans using characters, settings, or worlds from existing books, movies, shows, or games.",
+                ["Many bestselling novelists got their start writing fanfic and getting feedback from online readers."],
+                ["fan fiction", "transformative work"],
+                ["canon"],
+            ),
+        ],
+        "related": ["headcanon", "canon", "shipping", "OC"],
+    },
+    {
+        "word": "deep dive",
+        "phonetic": "DEEP DYV",
+        "ipa": "/ˈdiːp daɪv/",
+        "senses": [
+            (
+                "noun",
+                "A thorough, exhaustive investigation, essay, or video essay examining every detail of a specific topic.",
+                ["She published a fascinating two-hour deep dive into the forgotten history of airport carpet patterns."],
+                ["in-depth analysis", "exploration", "treatise"],
+                ["TL;DR", "skim", "overview"],
+            ),
+        ],
+        "related": ["rabbit hole", "TL;DR", "lore", "infodump"],
+    },
+    {
+        "word": "hot take",
+        "phonetic": "HOT TAYK",
+        "ipa": "/ˈhɒt teɪk/",
+        "senses": [
+            (
+                "noun",
+                "A provocative, contrarian, or swiftly delivered opinion designed to spark immediate reaction and debate.",
+                ["Here's my hot take: cold leftover pizza is better than hot fresh pizza."],
+                ["contrarian opinion", "bold claim"],
+                ["cold take", "consensus"],
+            ),
+        ],
+        "related": ["cold take", "CMV", "ragebait", "based"],
+    },
+    {
+        "word": "cold take",
+        "phonetic": "KOHLD TAYK",
+        "ipa": "/ˈkoʊld teɪk/",
+        "senses": [
+            (
+                "noun",
+                "An obvious, widely agreed-upon, or uncontroversial opinion humorously presented as if it were bold (or an old prediction that aged poorly).",
+                ["Saying 'traffic is annoying' isn't an unpopular opinion—that's the coldest take imaginable."],
+                ["truism", "commonplace", "platitude"],
+                ["hot take"],
+            ),
+        ],
+        "related": ["hot take", "platitude"],
+    },
+    {
+        "word": "humblebrag",
+        "phonetic": "HUHM-buhl-brag",
+        "ipa": "/ˈhʌm.bəl.bræɡ/",
+        "senses": [
+            (
+                "noun",
+                "A thinly veiled boast disguised as a modest complaint or self-deprecating remark.",
+                ["'Ugh, I hate how my new sports car attracts so much attention' is a textbook humblebrag."],
+                ["false modesty", "veiled boast"],
+                ["modesty", "candor"],
+            ),
+            (
+                "verb",
+                "To boast indirectly under the cover of a complaint or feigned humility.",
+                ["He loved to humblebrag about how exhausted he was from flying first class every week."],
+                ["boast", "flex"],
+                [],
+            ),
+        ],
+        "related": ["flex", "cringe", "virtue signaling"],
+    },
+    {
+        "word": "flex",
+        "phonetic": "FLEKS",
+        "ipa": "/flɛks/",
+        "senses": [
+            (
+                "verb",
+                "(slang) To show off one's wealth, skills, possessions, or achievements conspicuously.",
+                ["She casually flexed her fluency by ordering the entire meal in Japanese."],
+                ["boast", "flaunt", "show off"],
+                ["downplay"],
+            ),
+            (
+                "noun",
+                "(slang) An impressive display or boast of skill, status, or privilege.",
+                ["Growing all your own salad greens on a tiny balcony is a wholesome flex."],
+                ["boast", "display", "brag"],
+                [],
+            ),
+        ],
+        "related": ["humblebrag", "aura"],
+    },
+    {
+        "word": "shade",
+        "phonetic": "SHAYD",
+        "ipa": "/ʃeɪd/",
+        "senses": [
+            (
+                "noun",
+                "(slang) Subtle, sly, or indirect disrespect, criticism, or insult—often delivered with a polite smile ('throwing shade').",
+                ["Complimenting how 'brave' someone is for wearing that jacket was unmistakably throwing shade."],
+                ["slight", "dig", "insinuation", "snark"],
+                ["praise", "compliment"],
+            ),
+        ],
+        "related": ["tea", "receipts", "subtweet"],
+    },
+    {
+        "word": "tea",
+        "phonetic": "TEE",
+        "ipa": "/tiː/",
+        "senses": [
+            (
+                "noun",
+                "(slang) Juicy gossip, insider news, or the real untold story behind a drama ('spill the tea').",
+                ["Gather around—she just got back from the town hall meeting and has all the tea."],
+                ["gossip", "scoop", "dish", "intel"],
+                [],
+            ),
+        ],
+        "related": ["receipts", "shade", "lore"],
+    },
+    {
+        "word": "receipts",
+        "phonetic": "rih-SEETS",
+        "ipa": "/rɪˈsiːts/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) Concrete, indisputable proof—such as screenshots, archived posts, or emails—saved to back up a claim or expose someone's contradiction.",
+                ["Before accusing the company of quietly raising prices, the thread author brought full receipts."],
+                ["proof", "evidence", "screenshots"],
+                ["hearsay", "rumor"],
+            ),
+        ],
+        "related": ["tea", "shade", "gaslighting"],
+    },
+    {
+        "word": "subtweet",
+        "phonetic": "SUHB-tweet",
+        "ipa": "/ˈsʌb.twiːt/",
+        "senses": [
+            (
+                "noun",
+                "A social media post that subtly mocks, criticizes, or refers to a specific person without mentioning their name or tagging their handle.",
+                ["Everyone in the office immediately knew who that passive-aggressive subtweet was about."],
+                ["indirect dig", "veiled jab"],
+                ["callout"],
+            ),
+        ],
+        "related": ["shade", "vaguebooking"],
+    },
+    {
+        "word": "vaguebooking",
+        "phonetic": "VAYG-book-ing",
+        "ipa": "/ˈveɪɡ.bʊk.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Posting deliberately cryptic, dramatic, or ambiguous status updates on social media to prompt concerned friends to ask 'What's wrong?'",
+                ["Writing 'Some people really show their true colors...' with no context is classic vaguebooking."],
+                ["attention-seeking", "cryptic posting"],
+                ["candor"],
+            ),
+        ],
+        "related": ["subtweet", "engagement bait"],
+    },
+    {
+        "word": "gatekeeping",
+        "phonetic": "GAYT-kee-ping",
+        "ipa": "/ˈɡeɪt.kiː.pɪŋ/",
+        "aliases": ["gatekeep"],
+        "senses": [
+            (
+                "noun",
+                "The act of controlling access to a hobby, community, identity, or piece of useful information—either by dismissing newcomers as 'not real fans' or refusing to share where you found something.",
+                ["Instead of gatekeeping the trail location, hikers shared tips on how to keep the area clean."],
+                ["elitism", "exclusion", "hoarding"],
+                ["inclusivity", "mentoring"],
+            ),
+        ],
+        "related": ["normie", "edgelord"],
+    },
+    {
+        "word": "mansplaining",
+        "phonetic": "MAN-splay-ning",
+        "ipa": "/ˈmæn.spleɪ.nɪŋ/",
+        "aliases": ["mansplain"],
+        "senses": [
+            (
+                "noun",
+                "The patronizing habit of explaining something—typically by a man to a woman—in a condescending manner that assumes the listener lacks knowledge, even when she is an expert.",
+                ["He began mansplaining basic orbital mechanics before realizing she was the mission's lead physicist."],
+                ["condescension", "patronizing"],
+                ["listening", "respect"],
+            ),
+        ],
+        "related": ["ultracrepidarian", "reply guy"],
+    },
+    {
+        "word": "virtue signaling",
+        "phonetic": "VUR-choo SIG-nuh-ling",
+        "ipa": "/ˈvɜːr.tʃuː ˌsɪɡ.nə.lɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Publicly expressing moral outrage or noble sentiments primarily to display one's own righteousness and earn social approval rather than to take meaningful action.",
+                ["Critics dismissed the airline's green slogan as empty virtue signaling while its emissions kept rising."],
+                ["performative morality", "posturing", "sanctimony"],
+                ["sincerity", "action"],
+            ),
+        ],
+        "related": ["sanctimonious", "humblebrag", "cancel culture"],
+    },
+    {
+        "word": "cancel culture",
+        "phonetic": "KAN-suhl KUHL-cher",
+        "ipa": "/ˈkæn.səl ˌkʌl.tʃər/",
+        "senses": [
+            (
+                "noun",
+                "The social practice—especially amplified on social media—of withdrawing support from, boycotting, or publicly ostracizing public figures or brands over offensive remarks or actions.",
+                ["Debates over cancel culture often hinge on where accountability ends and disproportionate piling-on begins."],
+                ["boycotting", "ostracism", "public shaming"],
+                ["forgiveness", "rehabilitation"],
+            ),
+        ],
+        "related": ["brigading", "ratio", "virtue signaling"],
+    },
+    {
+        "word": "reply guy",
+        "phonetic": "rih-PLY GY",
+        "ipa": "/rɪˈplaɪ ɡaɪ/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) Someone who habitually leaves unsolicited, pedantic, condescending, or overly familiar replies beneath strangers' social media posts.",
+                ["Every time she posted a harmless joke, a reply guy showed up with 'Well, actually...'."],
+                ["pedant", "heckler"],
+                ["lurker"],
+            ),
+        ],
+        "related": ["ultracrepidarian", "mansplaining", "Cunningham's law", "troll"],
+    },
+    {
+        "word": "keyboard warrior",
+        "phonetic": "KEE-bawrd WAWR-ee-er",
+        "ipa": "/ˈkiː.bɔːrd ˌwɔːr.i.ər/",
+        "senses": [
+            (
+                "noun",
+                "Someone who posts aggressive, fearless, or abusive tirades behind the safety of an anonymous screen despite being timid or inactive offline.",
+                ["Ignore the keyboard warriors in the comments; none of them would say that face to face."],
+                ["armchair critic", "internet tough guy", "troll"],
+                [],
+            ),
+        ],
+        "related": ["troll", "edgelord", "flame war"],
+    },
+    {
+        "word": "edgelord",
+        "phonetic": "EJ-lawrd",
+        "ipa": "/ˈɛdʒ.lɔːrd/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) Someone who deliberately posts shocking, nihilistic, or taboo opinions online purely to provoke reactions and appear rebellious or edgy.",
+                ["Posting cynical one-liners on a wholesome charity video came across like a bored teenager trying to be an edgelord."],
+                ["provocateur", "troll", "contrarian"],
+                ["normie"],
+            ),
+        ],
+        "related": ["troll", "ragebait", "cringe"],
+    },
+    {
+        "word": "normie",
+        "phonetic": "NAWR-mee",
+        "ipa": "/ˈnɔːr.mi/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) An ordinary person with mainstream tastes and hobbies, unfamiliar with obscure internet subcultures or niche memes.",
+                ["The game got so popular that even my normie uncle knew all the character names."],
+                ["mainstream person", "casual"],
+                ["chronically online", "edgelord"],
+            ),
+        ],
+        "related": ["chronically online", "gatekeeping", "IYKYK"],
+    },
+    {
+        "word": "main character",
+        "phonetic": "MAYN KAR-ik-ter",
+        "ipa": "/ˌmeɪn ˈkær.ɪk.tər/",
+        "aliases": ["main character syndrome"],
+        "senses": [
+            (
+                "noun",
+                "(internet slang) A person who treats everyday life as a movie starring themselves—either playfully romanticizing quiet moments ('main character energy') or self-centeredly acting as if strangers are merely extras ('main character syndrome').",
+                ["Blocking an entire subway staircase to film a dance video is peak main character syndrome."],
+                ["protagonist", "egocentrist"],
+                ["NPC"],
+            ),
+        ],
+        "related": ["NPC", "plot armor", "sonder"],
+    },
+    {
+        "word": "phubbing",
+        "phonetic": "FUHB-ing",
+        "ipa": "/ˈfʌb.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "A blend of 'phone' and 'snubbing': ignoring the person you are physically with in order to look at your smartphone.",
+                ["They made a rule of stacking phones face-down at dinner to put an end to phubbing."],
+                ["phone snubbing", "distraction"],
+                ["presence", "attentiveness"],
+            ),
+        ],
+        "related": ["nomophobia", "doomscrolling"],
+    },
+    {
+        "word": "nomophobia",
+        "phonetic": "noh-moh-FOH-bee-uh",
+        "ipa": "/ˌnoʊ.moʊˈfoʊ.bi.ə/",
+        "senses": [
+            (
+                "noun",
+                "Short for 'no-mobile-phone phobia': the anxiety or discomfort felt when without access to one's smartphone, signal, or battery charge.",
+                ["Forgetting his phone at home before a hike revealed a mild case of nomophobia—until he realized how peaceful it felt."],
+                ["phone anxiety"],
+                ["digital detox"],
+            ),
+        ],
+        "related": ["phubbing", "FOMO", "dopamine detox"],
+    },
+    {
+        "word": "cottagecore",
+        "phonetic": "KOT-ij-kawr",
+        "ipa": "/ˈkɒt.ɪdʒ.kɔːr/",
+        "senses": [
+            (
+                "noun",
+                "An internet aesthetic and lifestyle movement romanticizing simple rural life, baking bread, gardening, embroidery, wildflowers, and cozy countryside cottages.",
+                ["With dried lavender hanging from the rafters and fresh scones cooling, the kitchen was pure cottagecore."],
+                ["pastoral aesthetic", "bucolic"],
+                ["cyberpunk"],
+            ),
+        ],
+        "related": ["solarpunk", "cyberpunk", "hygge", "bucolic"],
+    },
+    {
+        "word": "solarpunk",
+        "phonetic": "SOH-ler-puhngk",
+        "ipa": "/ˈsoʊ.lər.pʌŋk/",
+        "senses": [
+            (
+                "noun",
+                "An optimistic artistic, architectural, and sci-fi movement envisioning sustainable futures where renewable energy, lush urban greenery, and community craftsmanship thrive in harmony with technology.",
+                ["The library's vine-draped solar canopies and rainwater gardens looked straight out of a solarpunk illustration."],
+                ["eco-futurism"],
+                ["cyberpunk", "dystopia"],
+            ),
+        ],
+        "related": ["cyberpunk", "cottagecore", "solastalgia"],
+    },
+    {
+        "word": "deinfluencing",
+        "phonetic": "dee-IN-floo-uhn-sing",
+        "ipa": "/diːˈɪn.flu.ən.sɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "A social media trend in which creators candidly discourage followers from buying overhyped, overpriced, or unnecessary viral products.",
+                ["Her deinfluencing video saved hundreds of shoppers from buying a trendy gadget that broke in a week."],
+                ["anti-hype", "honest reviewing"],
+                ["hyping", "astroturfing"],
+            ),
+        ],
+        "related": ["influencer", "clickbait"],
+    },
+    {
+        "word": "side hustle",
+        "phonetic": "SYD HUHS-uhl",
+        "ipa": "/ˈsaɪd ˌhʌs.əl/",
+        "senses": [
+            (
+                "noun",
+                "A secondary freelance job, small business, or passion project pursued outside one's main full-time employment to earn extra income.",
+                ["Repairing vintage film cameras started as a weekend side hustle and grew into a full studio."],
+                ["moonlighting", "gig", "side business"],
+                [],
+            ),
+        ],
+        "related": ["digital nomad", "quiet quitting"],
+    },
+    {
+        "word": "digital nomad",
+        "phonetic": "DIJ-ih-tuhl NOH-mad",
+        "ipa": "/ˈdɪdʒ.ɪ.təl ˈnoʊ.mæd/",
+        "senses": [
+            (
+                "noun",
+                "A remote worker who relies on laptops and internet connectivity to earn a living while traveling and living temporarily in different cities or countries.",
+                ["Working as a digital nomad let her spend winter writing code from Lisbon and spring in Kyoto."],
+                ["remote traveler", "location-independent worker"],
+                [],
+            ),
+        ],
+        "related": ["side hustle", "fernweh"],
+    },
+    {
+        "word": "paywall",
+        "phonetic": "PAY-wawl",
+        "ipa": "/ˈpeɪ.wɔːl/",
+        "senses": [
+            (
+                "noun",
+                "A digital barrier on a website or app that restricts access to articles, tools, or features unless the visitor pays for a subscription or single purchase.",
+                ["Wordbench keeps its entire 211,000-word dictionary offline with zero subscriptions or paywalls."],
+                ["subscription gate"],
+                ["open-source", "free access"],
+            ),
+        ],
+        "related": ["enshittification", "freemium", "dark pattern"],
+    },
+    {
+        "word": "dead internet theory",
+        "phonetic": "DED IN-ter-net THEER-ee",
+        "ipa": "/ˌdɛd ˈɪn.tər.nɛt ˈθɪə.ri/",
+        "senses": [
+            (
+                "noun",
+                "An internet theory—originally hyperbolic, now frequently invoked regarding AI spam—proposing that a huge share of web traffic, posts, and comments is generated by automated bots rather than real human beings.",
+                ["Seeing five bot accounts complimenting an AI-generated shrimp Jesus photo felt like dead internet theory in real time."],
+                ["bot saturation"],
+                [],
+            ),
+        ],
+        "related": ["slop", "bot", "astroturfing", "karma farming"],
+    },
+
+    # =========================================================================
+    # GAMING & CHAT ABBREVIATIONS / TERMS
+    # =========================================================================
+    {
+        "word": "DM",
+        "phonetic": "DEE-EM",
+        "ipa": "/ˌdiːˈɛm/",
+        "aliases": ["PM"],
+        "senses": [
+            (
+                "noun",
+                "Short for 'Direct Message'—a private one-on-one message sent on social media or a chat platform, invisible to the public feed.",
+                ["Send me a DM with your address and I'll mail you the spare adapter."],
+                ["private message", "PM"],
+                ["public post"],
+            ),
+            (
+                "verb",
+                "To send someone a private direct message online.",
+                ["Feel free to DM me if you run into any trouble setting up the script."],
+                ["message", "PM"],
+                [],
+            ),
+        ],
+        "related": ["IRL", "AFK", "ghosting"],
+    },
+    {
+        "word": "IRL",
+        "phonetic": "EYE-ahr-EL",
+        "ipa": "/ˌaɪ.ɑːrˈɛl/",
+        "senses": [
+            (
+                "adverb",
+                "Stands for 'In Real Life'—referring to the physical, offline world as contrasted with online spaces or video games.",
+                ["After chatting in the book club server for two years, they finally met IRL for coffee."],
+                ["offline", "in person"],
+                ["online", "virtually"],
+            ),
+        ],
+        "related": ["touch grass", "AFK", "DM"],
+    },
+    {
+        "word": "AFK",
+        "phonetic": "AY-ef-KAY",
+        "ipa": "/ˌeɪ.ɛfˈkeɪ/",
+        "senses": [
+            (
+                "adjective",
+                "Stands for 'Away From Keyboard'—indicating that a user or player has temporarily stepped away from their computer or game.",
+                ["Hold on two minutes, I'm going AFK to grab a glass of water."],
+                ["away", "idle", "BRB"],
+                ["online", "active"],
+            ),
+        ],
+        "related": ["BRB", "GG", "IRL"],
+    },
+    {
+        "word": "BRB",
+        "phonetic": "BEE-ahr-BEE",
+        "ipa": "/ˌbiː.ɑːrˈbiː/",
+        "senses": [
+            (
+                "abbreviation",
+                "Stands for 'Be Right Back'—used in online chat to let others know you are stepping away briefly.",
+                ["Someone's at the front door, brb!"],
+                ["back shortly", "AFK"],
+                [],
+            ),
+        ],
+        "related": ["AFK", "GG"],
+    },
+    {
+        "word": "GG",
+        "phonetic": "JEE-JEE",
+        "ipa": "/ˌdʒiːˈdʒiː/",
+        "senses": [
+            (
+                "interjection",
+                "Stands for 'Good Game'—a sportsmanship greeting typed at the end of an online match (or used figuratively to mean 'well played' or 'it's over').",
+                ["That last-second comeback was unreal—GG everyone!"],
+                ["well played", "good match"],
+                ["ragequit"],
+            ),
+        ],
+        "related": ["ragequit", "noob", "speedrun"],
+    },
+    {
+        "word": "noob",
+        "phonetic": "NOOB",
+        "ipa": "/nuːb/",
+        "aliases": ["n00b", "newb"],
+        "senses": [
+            (
+                "noun",
+                "(slang) A newcomer or inexperienced beginner in a video game, online community, or technical hobby.",
+                ["Every veteran player started out as a noob who didn't know how to open the map."],
+                ["newbie", "novice", "beginner", "tyro"],
+                ["veteran", "pro", "GOAT"],
+            ),
+        ],
+        "related": ["smurf", "novice", "tyro", "GG"],
+    },
+    {
+        "word": "ragequit",
+        "phonetic": "RAYJ-kwit",
+        "ipa": "/ˈreɪdʒ.kwɪt/",
+        "aliases": ["rage quit", "ragequitting"],
+        "senses": [
+            (
+                "verb",
+                "To abruptly abandon a video game, match, or frustrating task out of sudden anger or exasperation.",
+                ["After losing to the same boss fourteen times in a row, he nearly ragequit for the night."],
+                ["storm out", "abandon"],
+                ["persevere", "GG"],
+            ),
+        ],
+        "related": ["GG", "griefing", "soulsborne"],
+    },
+    {
+        "word": "smurf",
+        "phonetic": "SMURF",
+        "ipa": "/smɜːrf/",
+        "aliases": ["smurfing"],
+        "senses": [
+            (
+                "noun",
+                "(gaming slang) A highly skilled veteran player who creates a brand-new, low-ranked account in order to play against inexperienced beginners.",
+                ["Losing 0–20 to a level-1 account made it obvious they were facing a smurf."],
+                ["ringer", "sandbagger"],
+                ["noob"],
+            ),
+        ],
+        "related": ["noob", "griefing", "sockpuppet"],
+    },
+    {
+        "word": "griefing",
+        "phonetic": "GREE-fing",
+        "ipa": "/ˈɡriː.fɪŋ/",
+        "aliases": ["griefer"],
+        "senses": [
+            (
+                "noun",
+                "(gaming) Deliberately sabotaging, harassing, or ruining other players' enjoyment in a multiplayer game—such as destroying teammates' structures or blocking progress.",
+                ["The Minecraft server installed area protections to stop random visitors from griefing player towns."],
+                ["trolling", "sabotage", "harassment"],
+                ["cooperation", "sportsmanship"],
+            ),
+        ],
+        "related": ["troll", "smurf", "ragequit"],
+    },
+    {
+        "word": "speedrun",
+        "phonetic": "SPEED-ruhn",
+        "ipa": "/ˈspiːd.rʌn/",
+        "aliases": ["speedrunning", "speedrunner"],
+        "senses": [
+            (
+                "noun",
+                "An attempt to complete a video game—or a specific level or real-world task—as fast as humanly possible, often using clever shortcuts and precise mechanics.",
+                ["Watching a world-record speedrun finish a forty-hour RPG in under twenty minutes is mesmerizing."],
+                ["time trial", "fast clear"],
+                [],
+            ),
+            (
+                "verb",
+                "To rush through a game or task at maximum possible speed.",
+                ["We had to speedrun grocery shopping in ten minutes before the store closed."],
+                ["blitz", "race through"],
+                ["savor"],
+            ),
+        ],
+        "related": ["meta", "grinding", "GG"],
+    },
+    {
+        "word": "nerf",
+        "phonetic": "NURF",
+        "ipa": "/nɜːrf/",
+        "senses": [
+            (
+                "verb",
+                "(gaming / slang) To weaken, tone down, or reduce the power or effectiveness of a weapon, character, or feature in an update to restore balance.",
+                ["The patch nerfed the sniper rifle's reload speed so other playstyles could compete."],
+                ["weaken", "downgrade", "tone down"],
+                ["buff"],
+            ),
+            (
+                "noun",
+                "A deliberate reduction in the strength or effectiveness of something.",
+                ["Frequent flyers complained that the loyalty program changes were a massive nerf to point values."],
+                ["downgrade", "reduction"],
+                ["buff"],
+            ),
+        ],
+        "related": ["buff", "OP", "meta"],
+    },
+    {
+        "word": "buff",
+        "phonetic": "BUHF",
+        "ipa": "/bʌf/",
+        "senses": [
+            (
+                "verb",
+                "(gaming / slang) To strengthen, enhance, or increase the stats or effectiveness of a character, item, or ability in a game update.",
+                ["Developers buffed underused healing spells to encourage more team support roles."],
+                ["boost", "upgrade", "strengthen"],
+                ["nerf"],
+            ),
+            (
+                "noun",
+                "A temporary or permanent boost to a character's attributes or performance.",
+                ["Drinking a hot cup of coffee feels like a real-life +10 alertness buff."],
+                ["boost", "bonus", "enhancement"],
+                ["nerf", "debuff"],
+            ),
+        ],
+        "related": ["nerf", "meta", "OP"],
+    },
+    {
+        "word": "meta",
+        "phonetic": "MET-uh",
+        "ipa": "/ˈmɛt.ə/",
+        "senses": [
+            (
+                "adjective",
+                "Self-referential; commenting on its own medium, conventions, or existence (such as a movie about making movies or a Reddit post about Reddit itself).",
+                ["The subreddit's Sunday thread is reserved for meta discussions about community rules."],
+                ["self-referential", "reflexive"],
+                [],
+            ),
+            (
+                "noun",
+                "(gaming, backronym 'Most Effective Tactics Available') The prevailing top-tier strategies, characters, or setups currently dominating competitive play.",
+                ["A single balance patch completely shook up the tournament meta overnight."],
+                ["optimal strategy", "standard"],
+                [],
+            ),
+        ],
+        "related": ["nerf", "buff", "OP", "subreddit"],
+    },
+    {
+        "word": "loot box",
+        "phonetic": "LOOT BOKS",
+        "ipa": "/ˈluːt bɒks/",
+        "senses": [
+            (
+                "noun",
+                "A virtual mystery crate or pack in a video game—often purchased with real money—that awards randomized in-game items, skins, or upgrades.",
+                ["Many players avoid games that hide essential progression behind paid loot boxes."],
+                ["mystery box", "gacha"],
+                [],
+            ),
+        ],
+        "related": ["microtransaction", "gacha", "freemium"],
+    },
+    {
+        "word": "microtransaction",
+        "phonetic": "my-kroh-tran-ZAK-shuhn",
+        "ipa": "/ˌmaɪ.kroʊ.trænˈzæk.ʃən/",
+        "senses": [
+            (
+                "noun",
+                "A small in-app or in-game purchase—such as cosmetic outfits, extra lives, or virtual currency—sold inside a software product or video game.",
+                ["Fans praised the indie release for offering one upfront price with zero microtransactions."],
+                ["in-app purchase"],
+                [],
+            ),
+        ],
+        "related": ["loot box", "freemium", "enshittification"],
+    },
+    {
+        "word": "gacha",
+        "phonetic": "GAH-chuh",
+        "ipa": "/ˈɡɑː.tʃə/",
+        "senses": [
+            (
+                "noun",
+                "A video game monetization mechanic modeled on Japanese capsule-toy vending machines ('gachapon'), where players spend currency to randomly pull collectible characters or gear.",
+                ["Gacha games hook players with daily login bonuses and rare limited-time character banners."],
+                ["loot box", "capsule pull"],
+                [],
+            ),
+        ],
+        "related": ["loot box", "microtransaction", "freemium"],
+    },
+    {
+        "word": "roguelike",
+        "phonetic": "ROHG-lyk",
+        "ipa": "/ˈroʊɡ.laɪk/",
+        "aliases": ["roguelite"],
+        "senses": [
+            (
+                "noun",
+                "A video game genre characterized by procedurally generated levels, high replayability, and permanent death per run where each attempt starts fresh (inspired by the 1980 game Rogue).",
+                ["Even after fifty runs, the roguelike deckbuilder still surprised him with new synergies."],
+                ["procedural dungeon crawler"],
+                [],
+            ),
+        ],
+        "related": ["metroidvania", "soulsborne", "speedrun"],
+    },
+    {
+        "word": "metroidvania",
+        "phonetic": "meh-troyd-VAY-nee-uh",
+        "ipa": "/ˌmɛt.rɔɪdˈveɪ.ni.ə/",
+        "senses": [
+            (
+                "noun",
+                "An action-adventure game subgenre featuring a large, interconnected world map where newly unlocked abilities open up previously inaccessible paths (named after Metroid and Castlevania).",
+                ["Hollow Knight is widely celebrated as a modern masterpiece of the metroidvania genre."],
+                ["exploration platformer"],
+                [],
+            ),
+        ],
+        "related": ["roguelike", "soulsborne"],
+    },
+    {
+        "word": "soulsborne",
+        "phonetic": "SOHLZ-bawrn",
+        "ipa": "/ˈsoʊlz.bɔːrn/",
+        "aliases": ["soulslike"],
+        "senses": [
+            (
+                "noun",
+                "A demanding action-RPG style inspired by Dark Souls and Bloodborne, known for deliberate stamina-based combat, atmospheric environmental storytelling, and punishing boss fights.",
+                ["Patience and learning enemy attack patterns matter far more than button-mashing in a soulsborne game."],
+                ["soulslike"],
+                [],
+            ),
+        ],
+        "related": ["roguelike", "metroidvania", "ragequit"],
+    },
+
+    # =========================================================================
+    # MODERN TECH, AI & SOFTWARE ENGINEERING
+    # =========================================================================
+    {
+        "word": "slop",
+        "phonetic": "SLOP",
+        "ipa": "/slɒp/",
+        "aliases": ["AI slop"],
+        "senses": [
+            (
+                "noun",
+                "(internet / AI slang) Mass-produced, low-effort, generic, or visually uncanny digital content—especially articles, images, or videos churned out indiscriminately by generative AI to farm clicks.",
+                ["Search results have become harder to navigate as genuine guides get buried under automated AI slop."],
+                ["spam", "chaff", "junk content"],
+                ["craftsmanship", "OC"],
+            ),
+        ],
+        "related": ["enshittification", "dead internet theory", "brainrot", "deepfake"],
+    },
+    {
+        "word": "hallucination",
+        "phonetic": "huh-loo-suh-NAY-shuhn",
+        "ipa": "/həˌluː.sɪˈneɪ.ʃən/",
+        "senses": [
+            (
+                "noun",
+                "(AI / machine learning) A confident but fabricated or factually incorrect output generated by a large language model—such as inventing nonexistent citations, quotes, or dates.",
+                ["Always verify legal citations independently to catch AI hallucinations before submitting a brief."],
+                ["confabulation", "fabrication"],
+                ["grounding", "factuality"],
+            ),
+        ],
+        "related": ["LLM", "RAG", "slop", "prompt injection"],
+    },
+    {
+        "word": "deepfake",
+        "phonetic": "DEEP-fayk",
+        "ipa": "/ˈdiːp.feɪk/",
+        "senses": [
+            (
+                "noun",
+                "Synthetic video, audio, or imagery created with deep learning AI to convincingly depict a real person saying or doing something they never actually did.",
+                ["Voice-cloning deepfakes have made verifying urgent phone calls from relatives more important than ever."],
+                ["synthetic media", "AI forgery"],
+                ["authentic footage"],
+            ),
+        ],
+        "related": ["slop", "catfish", "phishing"],
+    },
+    {
+        "word": "LLM",
+        "phonetic": "EL-el-EM",
+        "ipa": "/ˌɛl.ɛlˈɛm/",
+        "senses": [
+            (
+                "noun",
+                "Abbreviation for 'Large Language Model'—a neural network trained on vast corpora of text to understand, summarize, translate, and generate human-like language and code.",
+                ["Running a compact open-weight LLM locally lets you summarize private notes completely offline."],
+                ["language model", "foundation model"],
+                [],
+            ),
+        ],
+        "related": ["hallucination", "RAG", "prompt engineering", "prompt injection", "vibe coding"],
+    },
+    {
+        "word": "RAG",
+        "phonetic": "RAG",
+        "ipa": "/ræɡ/",
+        "senses": [
+            (
+                "noun",
+                "(AI) Stands for 'Retrieval-Augmented Generation'—a technique that fetches relevant factual passages from an external knowledge base and feeds them into an AI model to produce grounded, accurate answers.",
+                ["Adding RAG over the company's official manuals dramatically cut down model hallucinations."],
+                ["grounded generation"],
+                [],
+            ),
+        ],
+        "related": ["LLM", "hallucination", "embedding"],
+    },
+    {
+        "word": "prompt engineering",
+        "phonetic": "PROMPT en-jih-NEER-ing",
+        "ipa": "/ˈprɒmpt ˌɛn.dʒɪˈnɪə.rɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The practice of carefully structuring instructions, examples, and constraints given to a generative AI model to reliably elicit accurate, well-formatted outputs.",
+                ["Clear examples and explicit output formats are the backbone of effective prompt engineering."],
+                ["prompt design"],
+                [],
+            ),
+        ],
+        "related": ["LLM", "prompt injection", "vibe coding"],
+    },
+    {
+        "word": "prompt injection",
+        "phonetic": "PROMPT in-JEK-shuhn",
+        "ipa": "/ˈprɒmpt ɪnˈdʒɛk.ʃən/",
+        "senses": [
+            (
+                "noun",
+                "A security attack against AI systems in which malicious instructions hidden inside untrusted text or web pages trick a language model into overriding its original rules or leaking data.",
+                ["Sanitizing untrusted web content helps defend AI agents against indirect prompt injection."],
+                ["jailbreak", "instruction hijacking"],
+                [],
+            ),
+        ],
+        "related": ["LLM", "prompt engineering", "zero-day"],
+    },
+    {
+        "word": "vibe coding",
+        "phonetic": "VYB KOH-ding",
+        "ipa": "/ˈvaɪb ˌkoʊ.dɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "A casual style of software creation in which a user describes what they want in plain natural language and lets an AI coding assistant write, iterate on, and debug the code—focusing on outcomes rather than hand-editing every line.",
+                ["She spent a rainy Sunday vibe coding a tiny offline budget tracker tailored to her own spreadsheet."],
+                ["AI-assisted coding", "prompt-driven development"],
+                [],
+            ),
+        ],
+        "related": ["LLM", "prompt engineering", "tech debt"],
+    },
+    {
+        "word": "tech debt",
+        "phonetic": "TEK DET",
+        "ipa": "/ˈtɛk dɛt/",
+        "aliases": ["technical debt"],
+        "senses": [
+            (
+                "noun",
+                "The accumulated future maintenance cost caused by choosing quick, expedient engineering shortcuts today instead of cleaner, more sustainable designs.",
+                ["Before adding ten new features, the team dedicated a sprint to paying down years of tech debt."],
+                ["technical debt", "code rot", "cruft"],
+                ["clean architecture"],
+            ),
+        ],
+        "related": ["bikeshedding", "yak shaving", "footgun", "heisenbug"],
+    },
+    {
+        "word": "yak shaving",
+        "phonetic": "YAK SHAY-ving",
+        "ipa": "/ˈjæk ˌʃeɪ.vɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Performing a long, absurd chain of seemingly unrelated prerequisite chores just to complete one small original task.",
+                ["Trying to fix one typo turned into two hours of yak shaving—upgrading Python, rebuilding a compiler, and reorganizing dotfiles."],
+                ["side quest", "tangential busywork"],
+                ["direct action"],
+            ),
+        ],
+        "related": ["bikeshedding", "rabbit hole", "tech debt"],
+    },
+    {
+        "word": "rubber ducking",
+        "phonetic": "RUHB-er DUHK-ing",
+        "ipa": "/ˈrʌb.ər ˌdʌk.ɪŋ/",
+        "aliases": ["rubber duck debugging"],
+        "senses": [
+            (
+                "noun",
+                "A debugging technique where a programmer explains their code or problem step by step out loud—to a colleague or literally to a rubber duck on their desk—often spotting the flaw mid-sentence.",
+                ["Halfway through rubber ducking the database query, she laughed and spotted the missing join condition."],
+                ["talking it through", "self-debugging"],
+                [],
+            ),
+        ],
+        "related": ["heisenbug", "dogfooding"],
+    },
+    {
+        "word": "dogfooding",
+        "phonetic": "DAWG-foo-ding",
+        "ipa": "/ˈdɒɡ.fuː.dɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Short for 'eating your own dog food': the practice of an organization or developer actively using their own product in daily life to catch rough edges and prove its quality.",
+                ["Dogfooding the app on an older Android 9 phone immediately revealed a keyboard scrolling quirk."],
+                ["internal testing", "self-hosting"],
+                [],
+            ),
+        ],
+        "related": ["rubber ducking", "tech debt"],
+    },
+    {
+        "word": "heisenbug",
+        "phonetic": "HY-zuhn-buhg",
+        "ipa": "/ˈhaɪ.zən.bʌɡ/",
+        "senses": [
+            (
+                "noun",
+                "A notorious software bug that seems to disappear, move, or alter its behavior the moment you attach a debugger or add logging to inspect it (a pun on Heisenberg's uncertainty principle).",
+                ["The race condition was a classic heisenbug—it crashed in production yet ran flawlessly under the debugger."],
+                ["elusive bug", "race condition"],
+                [],
+            ),
+        ],
+        "related": ["footgun", "rubber ducking", "tech debt"],
+    },
+    {
+        "word": "footgun",
+        "phonetic": "FOOT-guhn",
+        "ipa": "/ˈfʊt.ɡʌn/",
+        "senses": [
+            (
+                "noun",
+                "(programming slang) A poorly designed feature, API, or default setting that makes it dangerously easy for users or developers to 'shoot themselves in the foot' by mistake.",
+                ["Silently swallowing database errors without logging is a massive footgun."],
+                ["pitfall", "trap", "hazard"],
+                ["guardrail", "safeguard"],
+            ),
+        ],
+        "related": ["heisenbug", "tech debt", "dark pattern"],
+    },
+    {
+        "word": "grok",
+        "phonetic": "GROK",
+        "ipa": "/ɡrɒk/",
+        "wotd": True,
+        "senses": [
+            (
+                "verb",
+                "To understand something deeply, intuitively, and completely—so thoroughly that it becomes second nature (coined by Robert A. Heinlein in 'Stranger in a Strange Land').",
+                ["Once you grok how recursion unwinds on the call stack, tree traversals become effortless."],
+                ["comprehend", "master", "grasp", "internalize"],
+                ["misunderstand"],
+            ),
+        ],
+        "related": ["ELI5", "deep dive"],
+    },
+    {
+        "word": "freemium",
+        "phonetic": "FREE-mee-uhm",
+        "ipa": "/ˈfriː.mi.əm/",
+        "senses": [
+            (
+                "noun",
+                "A business model (blending 'free' and 'premium') that offers a basic version of a software product or service at no cost while charging for advanced features, storage, or ad removal.",
+                ["Many note-taking apps use a freemium tier to let people try syncing before upgrading."],
+                ["tiered pricing"],
+                ["open-source"],
+            ),
+        ],
+        "related": ["paywall", "microtransaction", "SaaS", "enshittification"],
+    },
+    {
+        "word": "open-source",
+        "phonetic": "OH-puhn SAWRS",
+        "ipa": "/ˌoʊ.pən ˈsɔːrs/",
+        "aliases": ["open source"],
+        "senses": [
+            (
+                "adjective",
+                "Describing software whose source code is published publicly under a license allowing anyone to inspect, study, modify, and redistribute it.",
+                ["The dictionary is compiled from open-source lexical databases and runs completely offline."],
+                ["libre", "transparent", "community-built"],
+                ["proprietary", "closed-source"],
+            ),
+        ],
+        "related": ["paywall", "freemium"],
+    },
+    {
+        "word": "phishing",
+        "phonetic": "FISH-ing",
+        "ipa": "/ˈfɪʃ.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "A cyberattack in which scammers send fraudulent emails, texts, or links impersonating trusted institutions to trick victims into revealing passwords, credit cards, or personal data.",
+                ["Always inspect the real sender domain before clicking password-reset links to avoid phishing."],
+                ["scamming", "credential theft", "spoofing"],
+                [],
+            ),
+        ],
+        "related": ["ransomware", "zero-day", "two-factor authentication", "sus"],
+    },
+    {
+        "word": "ransomware",
+        "phonetic": "RAN-suhm-wair",
+        "ipa": "/ˈræn.səm.wɛər/",
+        "senses": [
+            (
+                "noun",
+                "Malicious software that encrypts a victim's files or locks their computer system and demands a monetary ransom—typically in cryptocurrency—in exchange for the decryption key.",
+                ["Regular offline backups remain the strongest defense against a crippling ransomware attack."],
+                ["extortion malware"],
+                [],
+            ),
+        ],
+        "related": ["phishing", "zero-day"],
+    },
+    {
+        "word": "zero-day",
+        "phonetic": "ZEER-oh DAY",
+        "ipa": "/ˈzɪə.roʊ deɪ/",
+        "aliases": ["0-day", "zero day"],
+        "senses": [
+            (
+                "noun",
+                "A newly discovered software security vulnerability that is unknown to the vendor—leaving developers 'zero days' to patch it before attackers can exploit it.",
+                ["The browser team pushed an emergency update overnight to close a critical zero-day."],
+                ["unpatched flaw", "vulnerability"],
+                ["patch"],
+            ),
+        ],
+        "related": ["ransomware", "phishing", "prompt injection"],
+    },
+    {
+        "word": "end-to-end encryption",
+        "phonetic": "END too END en-KRIP-shuhn",
+        "ipa": "/ˌɛnd tuː ˈɛnd ɪnˈkrɪp.ʃən/",
+        "aliases": ["E2EE"],
+        "senses": [
+            (
+                "noun",
+                "A secure communication method in which data is encrypted on the sender's device and can only be decrypted by the intended recipient—preventing servers, ISPs, or third parties from reading it.",
+                ["End-to-end encryption ensures not even the messaging provider can read your private chats."],
+                ["E2EE", "private encryption"],
+                ["plaintext"],
+            ),
+        ],
+        "related": ["VPN", "two-factor authentication"],
+    },
+    {
+        "word": "two-factor authentication",
+        "phonetic": "TOO-fak-ter aw-then-tih-KAY-shuhn",
+        "ipa": "/ˌtuː ˈfæk.tər ɔːˌθɛn.tɪˈkeɪ.ʃən/",
+        "aliases": ["2FA", "MFA"],
+        "senses": [
+            (
+                "noun",
+                "A security process requiring two distinct forms of verification to sign into an account—typically a password plus a temporary code from an app or hardware key.",
+                ["Enabling two-factor authentication protects your email even if a password leaks."],
+                ["2FA", "multi-factor authentication"],
+                [],
+            ),
+        ],
+        "related": ["OTP", "phishing", "end-to-end encryption"],
+    },
+    {
+        "word": "VPN",
+        "phonetic": "VEE-pee-EN",
+        "ipa": "/ˌviː.piːˈɛn/",
+        "senses": [
+            (
+                "noun",
+                "Abbreviation for 'Virtual Private Network'—a service that routes your internet connection through an encrypted tunnel to protect privacy on public Wi-Fi and mask your IP address.",
+                ["She switched on her VPN before checking her bank balance on the airport Wi-Fi."],
+                ["encrypted tunnel"],
+                [],
+            ),
+        ],
+        "related": ["end-to-end encryption", "phishing"],
+    },
+    {
+        "word": "API",
+        "phonetic": "AY-pee-EYE",
+        "ipa": "/ˌeɪ.piːˈaɪ/",
+        "senses": [
+            (
+                "noun",
+                "Abbreviation for 'Application Programming Interface'—a structured set of rules and endpoints allowing different software programs to communicate and exchange data with one another.",
+                ["The weather widget calls a public forecast API every hour to update the temperature."],
+                ["interface", "programming interface"],
+                [],
+            ),
+        ],
+        "related": ["webhook", "SaaS", "open-source"],
+    },
+    {
+        "word": "webhook",
+        "phonetic": "WEB-hook",
+        "ipa": "/ˈwɛb.hʊk/",
+        "senses": [
+            (
+                "noun",
+                "An automated HTTP callback triggered by an event in one web service that pushes real-time data directly to another application without constant polling.",
+                ["Whenever a new release is tagged on GitHub, a webhook posts the changelog straight to Discord."],
+                ["event callback", "reverse API"],
+                [],
+            ),
+        ],
+        "related": ["API", "SaaS"],
+    },
+    {
+        "word": "SaaS",
+        "phonetic": "SAS",
+        "ipa": "/sæs/",
+        "senses": [
+            (
+                "noun",
+                "Acronym for 'Software as a Service'—cloud-hosted applications accessed over the internet, typically billed via recurring subscription rather than installed permanently offline.",
+                ["Fed up with endless SaaS fees, he switched to local offline apps he could own outright."],
+                ["cloud software", "subscription software"],
+                ["offline software"],
+            ),
+        ],
+        "related": ["freemium", "paywall", "API"],
+    },
+    {
+        "word": "binge-watch",
+        "phonetic": "BINJ-woch",
+        "ipa": "/ˈbɪndʒ.wɒtʃ/",
+        "aliases": ["binge watch", "binge-watching"],
+        "senses": [
+            (
+                "verb",
+                "To watch multiple episodes—or an entire season—of a television series consecutively in one sitting.",
+                ["We meant to watch just the pilot episode, then ended up binge-watching half the season."],
+                ["marathon", "devour"],
+                [],
+            ),
+        ],
+        "related": ["spoiler", "bed rotting"],
+    },
+    {
+        "word": "crowdfunding",
+        "phonetic": "KROWD-fuhn-ding",
+        "ipa": "/ˈkraʊd.fʌn.dɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "The practice of funding a creative project, product, or cause by raising many small contributions from a large number of supporters via the internet.",
+                ["The indie board game raised ten times its crowdfunding goal in the first forty-eight hours."],
+                ["community funding"],
+                [],
+            ),
+        ],
+        "related": ["crowdsourcing", "open-source"],
+    },
+    {
+        "word": "crowdsourcing",
+        "phonetic": "KROWD-sawr-sing",
+        "ipa": "/ˈkraʊd.sɔːr.sɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Obtaining ideas, data, translations, or problem-solving help by soliciting contributions from a large online community rather than a small internal team.",
+                ["Wikipedia and OpenStreetMap are landmark examples of global crowdsourcing."],
+                ["collective intelligence"],
+                [],
+            ),
+        ],
+        "related": ["crowdfunding", "subreddit", "open-source"],
+    },
+    {
+        "word": "dark mode",
+        "phonetic": "DAHRK MOHD",
+        "ipa": "/ˈdɑːrk moʊd/",
+        "senses": [
+            (
+                "noun",
+                "A user-interface color scheme displaying light text and icons against a dark or pure-black background to reduce glare at night and save power on OLED screens.",
+                ["Wordbench opens in pitch-black dark mode by default for comfortable late-night reading."],
+                ["night mode", "dark theme"],
+                ["light mode"],
+            ),
+        ],
+        "related": ["dark pattern"],
+    },
+    # =========================================================================
+    # ADDITIONAL PSYCHOLOGY, CULTURAL, REDDIT, INTERNET & GAMING ENTRIES
+    # =========================================================================
+    {
+        "word": "trauma bond",
+        "phonetic": "TRAW-muh BOND",
+        "ipa": "/ˈtrɔː.mə bɒnd/",
+        "aliases": ["trauma bonding"],
+        "senses": [
+            (
+                "noun",
+                "A powerful, unhealthy emotional attachment formed through repeating cycles of intense affection followed by mistreatment, devaluation, or emotional volatility.",
+                ["Understanding how a trauma bond works helped her see why walking away felt so confusingly hard."],
+                ["toxic attachment"],
+                ["secure attachment"],
+            ),
+        ],
+        "related": ["love bombing", "gaslighting", "limerence", "codependency"],
+    },
+    {
+        "word": "stonewalling",
+        "phonetic": "STOHN-wawl-ing",
+        "ipa": "/ˈstoʊn.wɔː.lɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Refusing to communicate, cooperate, or engage emotionally during a conflict—shutting down conversation with icy silence or deflection.",
+                ["Persistent stonewalling during disagreements leaves issues unresolved and erodes trust."],
+                ["shutting down", "silent treatment", "obstruction"],
+                ["openness", "dialogue"],
+            ),
+        ],
+        "related": ["ghosting", "gaslighting", "gray rocking"],
+    },
+    {
+        "word": "hoovering",
+        "phonetic": "HOO-ver-ing",
+        "ipa": "/ˈhuː.vər.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(psychology slang) A manipulative tactic in which an ex-partner tries to 'vacuum' someone back into an unhealthy relationship using sudden apologies, nostalgia, or feigned emergencies.",
+                ["After months of silence, his sudden dramatic late-night text felt like classic hoovering."],
+                ["luring back", "manipulation"],
+                ["closure"],
+            ),
+        ],
+        "related": ["love bombing", "breadcrumbing", "gaslighting"],
+    },
+    {
+        "word": "catastrophizing",
+        "phonetic": "kuh-TAS-truh-fy-zing",
+        "ipa": "/kəˈtæs.trə.faɪ.zɪŋ/",
+        "aliases": ["catastrophize"],
+        "senses": [
+            (
+                "noun",
+                "A cognitive distortion in which a person automatically assumes the absolute worst-case scenario will happen and treats a minor setback as an impending disaster.",
+                ["Assuming one delayed reply means you are about to be fired is classic catastrophizing."],
+                ["worst-case thinking", "spiraling"],
+                ["perspective", "equanimity"],
+            ),
+        ],
+        "related": ["rumination", "anxiety", "cognitive dissonance"],
+    },
+    {
+        "word": "doomspending",
+        "phonetic": "DOOM-spen-ding",
+        "ipa": "/ˈduːm.spɛn.dɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Impulsive, stress-driven shopping done to cope with anxiety about the economy, inflation, or an uncertain future.",
+                ["Late-night doomspending on impulse gadgets left her with a cluttered desk and a thinner savings account."],
+                ["stress shopping", "retail therapy"],
+                ["frugality", "saving"],
+            ),
+        ],
+        "related": ["doomscrolling", "doomer", "girl math"],
+    },
+    {
+        "word": "girl math",
+        "phonetic": "GURL MATH",
+        "ipa": "/ˈɡɜːrl mæθ/",
+        "senses": [
+            (
+                "noun",
+                "(internet slang) Playful, tongue-in-cheek mental accounting used to justify fun purchases—such as treating cash spending as 'free', counting returned items as 'making money', or dividing a coat's price by every day you wear it.",
+                ["By girl math, buying concert tickets six months ago means tonight's show is basically free."],
+                ["mental accounting", "playful justification"],
+                [],
+            ),
+        ],
+        "related": ["doomspending", "copium", "meme"],
+    },
+    {
+        "word": "sensory overload",
+        "phonetic": "SEN-suh-ree OH-ver-lohd",
+        "ipa": "/ˈsɛn.sə.ri ˈoʊ.vər.loʊd/",
+        "aliases": ["overstimulation"],
+        "senses": [
+            (
+                "noun",
+                "A state of intense overwhelm occurring when one or more senses—such as loud crowds, harsh fluorescent lights, or competing sounds—receive more input than the brain can comfortably process.",
+                ["Stepping into a quiet hallway for five minutes gave her relief from the mall's sensory overload."],
+                ["overstimulation", "sensory overwhelm"],
+                ["calm", "tranquility"],
+            ),
+        ],
+        "related": ["neurodivergent", "misophonia", "burnout", "masking"],
+    },
+    {
+        "word": "rejection sensitive dysphoria",
+        "phonetic": "rih-JEK-shuhn SEN-sih-tiv dis-FAWR-ee-uh",
+        "ipa": "/rɪˈdʒɛk.ʃən ˈsɛn.sɪ.tɪv dɪsˈfɔː.ri.ə/",
+        "aliases": ["RSD"],
+        "senses": [
+            (
+                "noun",
+                "Extreme emotional pain, shame, or distress triggered by perceived or actual rejection, criticism, or falling short of expectations—frequently discussed in relation to ADHD.",
+                ["Even mild constructive feedback could sting intensely because of his rejection sensitive dysphoria."],
+                ["RSD", "rejection sensitivity"],
+                [],
+            ),
+        ],
+        "related": ["neurodivergent", "executive dysfunction", "impostor syndrome"],
+    },
+    {
+        "word": "fremdscham",
+        "phonetic": "FREMD-shahm",
+        "ipa": "/ˈfrɛmt.ʃɑːm/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A German word for vicarious or secondhand embarrassment—feeling intensely embarrassed on behalf of someone else who is acting awkwardly or foolishly.",
+                ["Watching the presenter forget his slides on live television filled the whole audience with fremdscham."],
+                ["secondhand embarrassment", "cringe"],
+                ["schadenfreude"],
+            ),
+        ],
+        "related": ["cringe", "schadenfreude", "freudenfreude"],
+    },
+    {
+        "word": "kummerspeck",
+        "phonetic": "KOOM-er-shpek",
+        "ipa": "/ˈkʊm.ər.ʃpɛk/",
+        "senses": [
+            (
+                "noun",
+                "A colorful German compound word literally meaning 'grief bacon'—weight gained from emotional comfort eating during sadness or heartbreak.",
+                ["After a rough breakup, she joked about working off a winter's worth of kummerspeck."],
+                ["stress-eating weight"],
+                [],
+            ),
+        ],
+        "related": ["fernweh", "fremdscham", "schadenfreude"],
+    },
+    {
+        "word": "resfeber",
+        "phonetic": "RAYS-feh-ber",
+        "ipa": "/ˈreɪs.fɛ.bər/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Swedish word literally meaning 'travel fever'—the restless tangle of excitement and nervous anticipation felt right before embarking on a journey.",
+                ["Checking her passport three times the night before the flight was pure resfeber."],
+                ["travel jitters", "wanderlust", "anticipation"],
+                [],
+            ),
+        ],
+        "related": ["fernweh", "lagom", "fika"],
+    },
+    {
+        "word": "gezelligheid",
+        "phonetic": "khuh-ZEL-ikh-hyt",
+        "ipa": "/ɣəˈzɛl.əx.ɦɛit/",
+        "senses": [
+            (
+                "noun",
+                "A Dutch word capturing conviviality, cozy warmth, togetherness, and the pleasant atmosphere of enjoying unhurried time with good company.",
+                ["The candlelit neighborhood café radiated effortless Dutch gezelligheid."],
+                ["coziness", "hygge", "conviviality"],
+                [],
+            ),
+        ],
+        "related": ["hygge", "niksen", "sobremesa"],
+    },
+    {
+        "word": "gigil",
+        "phonetic": "GEE-gil",
+        "ipa": "/ˈɡiː.ɡɪl/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Tagalog/Filipino word for the overwhelming, almost irresistible urge to gently squeeze or pinch something unbearably cute—like a chubby puppy or a smiling baby.",
+                ["Seeing the tiny golden retriever puppy stumble over its own ears gave everyone instant gigil."],
+                ["cute aggression"],
+                [],
+            ),
+        ],
+        "related": ["kilig", "joy"],
+    },
+    {
+        "word": "kilig",
+        "phonetic": "kih-LIG",
+        "ipa": "/kɪˈlɪɡ/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Tagalog/Filipino word for the exhilarating rush of romantic butterflies, giddiness, and delight felt during a sweet or thrilling romantic moment.",
+                ["Getting an unexpected handwritten note from her crush gave her a wave of pure kilig."],
+                ["butterflies", "giddiness", "thrill"],
+                [],
+            ),
+        ],
+        "related": ["gigil", "limerence", "crush"],
+    },
+    {
+        "word": "cafune",
+        "phonetic": "kah-foo-NEH",
+        "ipa": "/ˌkæf.uˈneɪ/",
+        "aliases": ["cafuné"],
+        "senses": [
+            (
+                "noun",
+                "A Brazilian Portuguese word for the tender act of gently running one's fingers through a loved one's hair to comfort or lull them to sleep.",
+                ["Quiet cafuné on the porch swing eased away the stress of the whole week."],
+                ["tenderness", "affection"],
+                [],
+            ),
+        ],
+        "related": ["saudade", "hygge"],
+    },
+    {
+        "word": "ubuntu",
+        "phonetic": "oo-BOON-too",
+        "ipa": "/uːˈbʊn.tuː/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Nguni Bantu humanist philosophy meaning 'I am because we are'—emphasizing compassion, mutual humanity, and the interconnectedness of every person within a community.",
+                ["The village's spirit of ubuntu meant no family ever faced a harvest or hardship alone."],
+                ["shared humanity", "solidarity", "fellowship"],
+                ["isolation", "selfishness"],
+            ),
+        ],
+        "related": ["empathy", "sonder", "open-source"],
+    },
+    {
+        "word": "flaneur",
+        "phonetic": "flah-NUR",
+        "ipa": "/flɑːˈnɜːr/",
+        "aliases": ["flâneur"],
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A leisurely, observant urban stroller who wanders city streets with no urgent destination simply to soak in architecture, crowds, and everyday human life.",
+                ["With a camera slung over his shoulder and nowhere to be, he spent Sunday afternoon as a contented flaneur."],
+                ["stroller", "saunterer", "observer"],
+                ["commuter"],
+            ),
+        ],
+        "related": ["sonder", "saunter", "niksen"],
+    },
+    {
+        "word": "duende",
+        "phonetic": "DWEN-day",
+        "ipa": "/ˈdwɛn.deɪ/",
+        "wotd": True,
+        "senses": [
+            (
+                "noun",
+                "A Spanish artistic concept denoting a heightened, soul-stirring quality of raw passion, authenticity, and magnetic power in music, dance, or art—especially flamenco.",
+                ["When the guitarist closed his eyes and began the solo, the room went hushed with unmistakable duende."],
+                ["soul", "magnetism", "passion", "fire"],
+                [],
+            ),
+        ],
+        "related": ["meraki", "aura", "sprezzatura"],
+    },
+    {
+        "word": "circlejerk",
+        "phonetic": "SUR-kuhl-jurk",
+        "ipa": "/ˈsɜːr.kəl.dʒɜːrk/",
+        "aliases": ["circle jerk"],
+        "senses": [
+            (
+                "noun",
+                "(internet / Reddit slang) An insular online discussion or parody subreddit where participants endlessly validate the same shared opinions, clichés, or self-congratulatory jokes without outside critique.",
+                ["The guitar subreddit's satire twin pokes affectionate fun at gear-obsessed circlejerks."],
+                ["echo chamber", "mutual admiration society"],
+                ["debate", "CMV"],
+            ),
+        ],
+        "related": ["echo chamber", "hive mind", "subreddit", "shitpost"],
+    },
+    {
+        "word": "hive mind",
+        "phonetic": "HYV MYND",
+        "ipa": "/ˈhaɪv maɪnd/",
+        "aliases": ["hivemind"],
+        "senses": [
+            (
+                "noun",
+                "A collective group mentality—frequently joked about on Reddit—in which a large crowd rapidly converges on identical opinions, jokes, or voting patterns as if sharing a single brain.",
+                ["Whenever a post hits -2 votes, the Reddit hive mind sometimes piles on downvotes without reading."],
+                ["groupthink", "herd mentality", "consensus"],
+                ["individualism"],
+            ),
+        ],
+        "related": ["echo chamber", "circlejerk", "subreddit", "brigading"],
+    },
+    {
+        "word": "flame war",
+        "phonetic": "FLAYM WAWR",
+        "ipa": "/ˈfleɪm wɔːr/",
+        "senses": [
+            (
+                "noun",
+                "A heated, prolonged exchange of hostile, insulting, or angry messages between users in an online forum, comment section, or mailing list.",
+                ["Asking which text editor is superior reliably ignites a decades-old flame war."],
+                ["feud", "brawl", "comment fight"],
+                ["civil debate"],
+            ),
+        ],
+        "related": ["troll", "Godwin's law", "keyboard warrior", "mod"],
+    },
+    {
+        "word": "concern trolling",
+        "phonetic": "kuhn-SURN TROH-ling",
+        "ipa": "/kənˈsɜːrn ˈtroʊ.lɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "A deceptive online tactic in which a critic pretends to be a sympathetic supporter expressing 'genuine worry' in order to sow doubt, derail discussion, or undermine a cause.",
+                ["Regulars spotted the concern trolling when the brand-new account kept warning everyone to give up."],
+                ["feigned concern", "sealioning", "bad-faith critique"],
+                ["constructive criticism"],
+            ),
+        ],
+        "related": ["sealioning", "troll", "astroturfing"],
+    },
+    {
+        "word": "tone policing",
+        "phonetic": "TOHN puh-LEE-sing",
+        "ipa": "/ˈtoʊn pəˌliː.sɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "Dismissing or derailing someone's valid argument by focusing on the emotion or delivery ('calm down', 'be nicer') rather than addressing the substance of what they said.",
+                ["Criticizing her frustration instead of fixing the safety issue was textbook tone policing."],
+                ["deflection", "ad hominem"],
+                ["active listening"],
+            ),
+        ],
+        "related": ["sealioning", "whataboutism", "strawman"],
+    },
+    {
+        "word": "MIC",
+        "phonetic": "EM-eye-SEE",
+        "ipa": "/ˌɛm.aɪˈsiː/",
+        "senses": [
+            (
+                "abbreviation",
+                "(Reddit) Stands for 'More In Comments'—added to a post title to let readers know that extra photos, recipes, sources, or context have been posted in the comment section.",
+                ["Restored my grandfather's 1962 cedar chest—before-and-after album MIC."],
+                ["details in comments"],
+                [],
+            ),
+        ],
+        "related": ["OP", "OC", "subreddit", "TL;DR"],
+    },
+    {
+        "word": "troll",
+        "phonetic": "TROHL",
+        "ipa": "/troʊl/",
+        "aliases": ["trolling"],
+        "senses": [
+            (
+                "noun",
+                "(internet) A person who deliberately posts inflammatory, off-topic, or insincere remarks online solely to provoke anger, disrupt conversations, or amuse themselves at others' expense.",
+                ["The oldest rule of online forums still holds: don't feed the trolls."],
+                ["provocateur", "griefer", "edgelord"],
+                [],
+            ),
+            (
+                "verb",
+                "(internet) To intentionally provoke, bait, or playfully wind up someone online.",
+                ["He was clearly trolling the sports thread by claiming soccer should be played with two balls."],
+                ["bait", "provoke", "needle"],
+                [],
+            ),
+        ],
+        "related": ["sealioning", "ragebait", "shitpost", "flame war", "griefing"],
+    },
+    {
+        "word": "meme",
+        "phonetic": "MEEM",
+        "ipa": "/miːm/",
+        "senses": [
+            (
+                "noun",
+                "A humorous image, captioned template, short video, catchphrase, or cultural inside joke that spreads rapidly and mutates as internet users remix and share it.",
+                ["Within ten minutes of the awards ceremony, the actor's surprised reaction became a worldwide meme."],
+                ["viral joke", "template", "inside joke"],
+                [],
+            ),
+        ],
+        "related": ["viral", "copypasta", "shitpost", "rickroll"],
+    },
+    {
+        "word": "viral",
+        "phonetic": "VY-ruhl",
+        "ipa": "/ˈvaɪ.rəl/",
+        "senses": [
+            (
+                "adjective",
+                "(internet) Spreading rapidly and organically from person to person across social media, messaging apps, and news sites—reaching millions of viewers in a short time.",
+                ["Her thirty-second tutorial on folding fitted sheets unexpectedly went viral overnight."],
+                ["trending", "wildly popular", "ubiquitous"],
+                ["obscure"],
+            ),
+        ],
+        "related": ["meme", "clickbait", "Streisand effect"],
+    },
+    {
+        "word": "influencer",
+        "phonetic": "IN-floo-uhn-ser",
+        "ipa": "/ˈɪn.flu.ən.sər/",
+        "senses": [
+            (
+                "noun",
+                "A social media creator with a dedicated following who shapes audience tastes, trends, and purchasing decisions—often earning income through brand sponsorships.",
+                ["Travel influencers turned the quiet cliffside town into a packed summer destination."],
+                ["content creator", "tastemaker"],
+                [],
+            ),
+        ],
+        "related": ["deinfluencing", "parasocial", "vlog", "livestream"],
+    },
+    {
+        "word": "livestream",
+        "phonetic": "LYV-streem",
+        "ipa": "/ˈlaɪv.striːm/",
+        "aliases": ["livestreaming", "live stream"],
+        "senses": [
+            (
+                "noun",
+                "A real-time video or audio broadcast transmitted over the internet as it happens, typically featuring a live chat where viewers interact directly with the host.",
+                ["Thousands tuned into the wildlife sanctuary's 24-hour owl-nest livestream."],
+                ["live broadcast", "stream"],
+                ["VOD", "recording"],
+            ),
+            (
+                "verb",
+                "To broadcast live video or audio over the internet in real time.",
+                ["The symphony will livestream Friday's concert for free worldwide."],
+                ["broadcast", "stream"],
+                [],
+            ),
+        ],
+        "related": ["vlog", "influencer", "parasocial"],
+    },
+    {
+        "word": "vlog",
+        "phonetic": "VLOG",
+        "ipa": "/vlɒɡ/",
+        "aliases": ["vlogging", "vlogger"],
+        "senses": [
+            (
+                "noun",
+                "Short for 'video blog'—a regular diary-style video series posted online documenting a creator's daily life, travels, projects, or commentary.",
+                ["Her weekly woodworking vlog documents every mistake as honestly as every finished chair."],
+                ["video blog", "video diary"],
+                ["blog", "podcast"],
+            ),
+        ],
+        "related": ["livestream", "podcast", "influencer"],
+    },
+    {
+        "word": "selfie",
+        "phonetic": "SEL-fee",
+        "ipa": "/ˈsɛl.fi/",
+        "senses": [
+            (
+                "noun",
+                "A photograph taken of oneself—usually at arm's length with a smartphone's front-facing camera—often shared on social media.",
+                ["They paused at the summit to snap a windswept group selfie before heading down."],
+                ["self-portrait"],
+                [],
+            ),
+        ],
+        "related": ["soft launch", "hard launch", "influencer"],
+    },
+    {
+        "word": "spoiler",
+        "phonetic": "SPOY-ler",
+        "ipa": "/ˈspɔɪ.lər/",
+        "senses": [
+            (
+                "noun",
+                "A reveal of a major plot twist, ending, or surprise from a book, movie, show, or game that diminishes the enjoyment of someone who hasn't experienced it yet.",
+                ["Please use Reddit's spoiler tags when discussing the final episode in the main thread."],
+                ["plot reveal"],
+                [],
+            ),
+        ],
+        "related": ["canon", "binge-watch", "NSFW", "subreddit"],
+    },
+    {
+        "word": "blockchain",
+        "phonetic": "BLOK-chayn",
+        "ipa": "/ˈblɒk.tʃeɪn/",
+        "senses": [
+            (
+                "noun",
+                "A distributed, append-only digital ledger in which transactions are cryptographically linked in chronological blocks across a decentralized network of computers.",
+                ["Every transfer on the public blockchain can be independently verified by anyone."],
+                ["distributed ledger"],
+                [],
+            ),
+        ],
+        "related": ["NFT", "web3", "cryptocurrency"],
+    },
+    {
+        "word": "NFT",
+        "phonetic": "EN-ef-TEE",
+        "ipa": "/ˌɛn.ɛfˈtiː/",
+        "senses": [
+            (
+                "noun",
+                "Abbreviation for 'Non-Fungible Token'—a unique cryptographic record stored on a blockchain representing ownership or provenance of a specific digital asset such as art or a collectible.",
+                ["During the 2021 boom, digital pixel-art NFTs briefly sold for millions before the market cooled."],
+                ["non-fungible token", "digital collectible"],
+                [],
+            ),
+        ],
+        "related": ["blockchain", "web3", "metaverse"],
+    },
+    {
+        "word": "web3",
+        "phonetic": "WEB-THREE",
+        "ipa": "/ˌwɛbˈθriː/",
+        "senses": [
+            (
+                "noun",
+                "A proposed vision of a decentralized internet built around blockchains, cryptographic wallets, and token-based ownership rather than centralized tech platforms.",
+                ["Supporters pitched web3 as user-owned infrastructure, while skeptics questioned its practical utility."],
+                ["decentralized web"],
+                [],
+            ),
+        ],
+        "related": ["blockchain", "NFT", "metaverse"],
+    },
+    {
+        "word": "metaverse",
+        "phonetic": "MET-uh-vurs",
+        "ipa": "/ˈmɛt.ə.vɜːrs/",
+        "senses": [
+            (
+                "noun",
+                "A network of persistent, shared 3D virtual worlds accessed through virtual reality headsets or screens where users socialize, work, and play as avatars (coined by Neal Stephenson in 'Snow Crash').",
+                ["Early metaverse demos struggled to convince office workers to trade simple video calls for legless avatars."],
+                ["virtual universe", "cyberspace"],
+                ["IRL"],
+            ),
+        ],
+        "related": ["cyberpunk", "IRL", "web3"],
+    },
+    {
+        "word": "boomer",
+        "phonetic": "BOO-mer",
+        "ipa": "/ˈbuː.mər/",
+        "senses": [
+            (
+                "noun",
+                "Short for 'Baby Boomer' (born roughly 1946–1964), or used playfully online for anyone displaying old-fashioned habits or out-of-touch views about technology ('OK boomer').",
+                ["Printing out Google Maps directions before a road trip earned him a fond 'OK boomer' from his kids."],
+                ["baby boomer", "traditionalist"],
+                ["zoomer"],
+            ),
+        ],
+        "related": ["zoomer", "doomer", "normie"],
+    },
+    {
+        "word": "zoomer",
+        "phonetic": "ZOO-mer",
+        "ipa": "/ˈzuː.mər/",
+        "senses": [
+            (
+                "noun",
+                "(slang) A member of Generation Z (born roughly between the late 1990s and early 2010s), who grew up as digital natives with smartphones and social media.",
+                ["Older managers were amazed at how quickly zoomers picked up video editing on their phones."],
+                ["Gen Zer"],
+                ["boomer"],
+            ),
+        ],
+        "related": ["boomer", "doomer", "rizz", "brainrot"],
+    },
+    {
+        "word": "grinding",
+        "phonetic": "GRYN-ding",
+        "ipa": "/ˈɡraɪn.dɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(gaming / slang) Performing repetitive, low-level tasks in a video game to earn experience points, loot, or currency—or working relentlessly in real life toward a long-term goal.",
+                ["He spent an hour grinding early forest monsters so his party would be strong enough for the dragon."],
+                ["farming", "leveling up", "hustling"],
+                ["speedrun"],
+            ),
+        ],
+        "related": ["speedrun", "gacha", "side hustle"],
+    },
+    {
+        "word": "aggro",
+        "phonetic": "AG-roh",
+        "ipa": "/ˈæɡ.roʊ/",
+        "senses": [
+            (
+                "noun",
+                "(gaming) The threat or hostility metric that causes computer-controlled enemies to target a specific player—typically managed by a team's tank character.",
+                ["Hold your biggest spells for two seconds so the tank can draw aggro first."],
+                ["threat", "enemy focus", "hostility"],
+                [],
+            ),
+            (
+                "adjective",
+                "(slang) Aggressive, confrontational, or overly agitated.",
+                ["There's no need to get aggro over a friendly board game."],
+                ["aggressive", "hostile"],
+                ["chill"],
+            ),
+        ],
+        "related": ["DPS", "cooldown", "griefing"],
+    },
+    {
+        "word": "DPS",
+        "phonetic": "DEE-pee-ES",
+        "ipa": "/ˌdiː.piːˈɛs/",
+        "senses": [
+            (
+                "noun",
+                "(gaming) Stands for 'Damage Per Second'—either the rate at which a weapon or build deals damage, or a team role specialized in dealing heavy offensive damage.",
+                ["Switching to dual daggers boosted her character's DPS by nearly twenty percent."],
+                ["damage output", "damage dealer"],
+                ["healer", "tank"],
+            ),
+        ],
+        "related": ["aggro", "cooldown", "buff", "nerf", "meta"],
+    },
+    {
+        "word": "cooldown",
+        "phonetic": "KOOL-down",
+        "ipa": "/ˈkuːl.daʊn/",
+        "aliases": ["cool-down"],
+        "senses": [
+            (
+                "noun",
+                "(gaming / software) The mandatory waiting period after activating an ability, item, or rate-limited action before it can be used again.",
+                ["His healing potion was still on a ten-second cooldown when the boss attacked."],
+                ["recharge timer", "delay", "wait time"],
+                [],
+            ),
+        ],
+        "related": ["DPS", "aggro", "respawn"],
+    },
+    {
+        "word": "respawn",
+        "phonetic": "REE-spawn",
+        "ipa": "/ˈriː.spɔːn/",
+        "senses": [
+            (
+                "verb",
+                "(gaming) To reappear or come back to life in a video game world at a checkpoint or base after being defeated.",
+                ["Players respawn at the nearest campfire without losing their unlocked shortcuts."],
+                ["reappear", "revive", "regenerate"],
+                ["permadeath"],
+            ),
+        ],
+        "related": ["roguelike", "soulsborne", "cooldown"],
+    },
+    {
+        "word": "hitbox",
+        "phonetic": "HIT-boks",
+        "ipa": "/ˈhɪt.bɒks/",
+        "senses": [
+            (
+                "noun",
+                "(gaming) The invisible geometric shape around a character or object used by a game engine to detect collisions, hits, and damage.",
+                ["Competitive players praised the fighting game for its crisp, fair hitboxes."],
+                ["collision box"],
+                [],
+            ),
+        ],
+        "related": ["rubberbanding", "soulsborne", "speedrun"],
+    },
+    {
+        "word": "rubberbanding",
+        "phonetic": "ruhb-er-BAN-ding",
+        "ipa": "/ˌrʌb.ərˈbæn.dɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(gaming) Either a network-lag glitch where a player snaps abruptly backward to an earlier position, or a racing-game AI mechanic that artificially speeds up trailing opponents to keep races close.",
+                ["Heavy Wi-Fi packet loss caused frustrating rubberbanding during the final lap."],
+                ["lag snapback", "catch-up AI"],
+                [],
+            ),
+        ],
+        "related": ["hitbox", "lag", "ping"],
+    },
+    {
+        "word": "cozy game",
+        "phonetic": "KOH-zee GAYM",
+        "ipa": "/ˈkoʊ.zi ɡeɪm/",
+        "senses": [
+            (
+                "noun",
+                "A relaxing, low-stress video game genre emphasizing warmth, gentle routines (like farming, decorating, cooking, or exploring), and comforting aesthetics over high-pressure combat.",
+                ["Playing a cozy game about running a seaside teashop helped her unwind after work."],
+                ["wholesome game", "comfort game"],
+                ["soulsborne"],
+            ),
+        ],
+        "related": ["cottagecore", "hygge", "roguelike"],
+    },
+    {
+        "word": "cargo cult",
+        "phonetic": "KAHR-goh KUHLT",
+        "ipa": "/ˈkɑːr.ɡoʊ kʌlt/",
+        "senses": [
+            (
+                "noun",
+                "(tech / business) Ritualistically imitating the outward tools, rituals, or jargon of successful organizations without understanding the underlying principles that actually made them work.",
+                ["Copying another company's meeting schedule without empowering engineers is pure cargo cult management."],
+                ["blind imitation", "superficial mimicry"],
+                ["first-principles thinking"],
+            ),
+        ],
+        "related": ["bikeshedding", "Goodhart's law", "tech debt"],
+    },
+    {
+        "word": "embedding",
+        "phonetic": "em-BED-ing",
+        "ipa": "/ɪmˈbɛd.ɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(AI / machine learning) A dense numerical vector representing the semantic meaning of a word, sentence, or image so that conceptually similar items lie close together mathematically.",
+                ["Vector search compares text embeddings to match a description with related concepts."],
+                ["vector representation", "semantic vector"],
+                [],
+            ),
+        ],
+        "related": ["LLM", "RAG", "fine-tuning"],
+    },
+    {
+        "word": "fine-tuning",
+        "phonetic": "FYN-too-ning",
+        "ipa": "/ˈfaɪnˌtuː.nɪŋ/",
+        "senses": [
+            (
+                "noun",
+                "(AI / machine learning) Additional targeted training of a pre-trained neural network or language model on a specialized dataset to adapt it for a specific task or domain.",
+                ["Fine-tuning the base model on medical transcripts improved its clinical accuracy dramatically."],
+                ["model adaptation", "specialization"],
+                [],
+            ),
+        ],
+        "related": ["LLM", "RAG", "prompt engineering", "embedding"],
+    },
+]

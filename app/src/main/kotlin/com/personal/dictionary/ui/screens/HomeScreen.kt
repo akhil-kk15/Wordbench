@@ -67,6 +67,7 @@ import com.personal.dictionary.model.DictionaryStats
 import com.personal.dictionary.model.LookupMode
 import com.personal.dictionary.model.PronunciationStyle
 import com.personal.dictionary.model.WordSummary
+import com.personal.dictionary.ui.components.FlosimRectChip
 import com.personal.dictionary.ui.components.FlosimSearchInputBar
 import com.personal.dictionary.ui.components.PhoneticRespellingText
 import com.personal.dictionary.ui.components.WordCloudPacker
@@ -117,6 +118,7 @@ private data class CloudWordSpec(
 fun HomeScreen(
     lookupMode: LookupMode,
     searchQuery: String,
+    searchByDescription: Boolean,
     searchResults: List<WordSummary>,
     isSearching: Boolean,
     wordCloudWords: List<WordSummary>,
@@ -126,6 +128,7 @@ fun HomeScreen(
     pronunciationStyle: PronunciationStyle,
     stats: DictionaryStats?,
     onSearchQueryChange: (String) -> Unit,
+    onToggleSearchByDescription: (Boolean) -> Unit,
     onOpenWord: (String) -> Unit,
     onSpeakWord: (String) -> Unit,
     onToggleWotdBookmark: (WordSummary) -> Unit,
@@ -144,21 +147,41 @@ fun HomeScreen(
         // Sharp bordered search input directly beneath the top bar
         FlosimSearchInputBar(
             query = searchQuery,
-            placeholder = if (lookupMode == LookupMode.THESAURUS) {
-                "enter a word for synonyms"
-            } else {
-                "enter a word to find"
+            placeholder = when {
+                searchByDescription -> "describe a word (e.g. smell of rain)"
+                lookupMode == LookupMode.THESAURUS -> "enter a word for synonyms"
+                else -> "enter a word to find"
             },
             onQueryChange = onSearchQueryChange,
             onSubmit = {
                 val first = searchResults.firstOrNull()
                 if (first != null) {
                     onOpenWord(first.word)
-                } else if (searchQuery.isNotBlank()) {
+                } else if (searchQuery.isNotBlank() && !searchByDescription) {
                     onOpenWord(searchQuery.trim())
                 }
             },
         )
+
+        // Compact rectangular mode switch: Words vs By Description
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FlosimRectChip(
+                label = "Words",
+                selected = !searchByDescription,
+                onClick = { onToggleSearchByDescription(false) },
+            )
+            FlosimRectChip(
+                label = "By Description",
+                selected = searchByDescription,
+                onClick = { onToggleSearchByDescription(true) },
+            )
+        }
 
         if (isSearching) {
             LinearProgressIndicator(
@@ -185,12 +208,31 @@ fun HomeScreen(
                 ) {
                     if (!isSearching && searchResults.isEmpty()) {
                         item {
-                            Text(
-                                text = "No matches for \"$searchQuery\"",
-                                color = muted,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(16.dp),
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    text = "No matches for \"$searchQuery\"",
+                                    color = muted,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                if (!searchByDescription) {
+                                    FlosimRectChip(
+                                        label = "Search by Description instead",
+                                        selected = true,
+                                        onClick = { onToggleSearchByDescription(true) },
+                                    )
+                                } else {
+                                    Text(
+                                        text = "Try 2–4 key words from the meaning (e.g. \"obsessive romantic infatuation\").",
+                                        color = muted.copy(alpha = 0.8f),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
                         }
                     } else {
                         items(searchResults, key = { it.id }) { item ->
